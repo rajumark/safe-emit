@@ -398,6 +398,11 @@ class FlowEmissionAnalysis(
         tryExpression: FirTryExpression, emission: Emission, source: KtSourceElement?,
         context: CheckerContext, reporter: DiagnosticReporter,
     ): Boolean {
+        // Look at every catch clause and report the strongest finding once. An earlier narrow clause (even one that
+        // rethrows) doesn't protect a later broad clause: any other downstream exception still reaches it.
+        var rank = 0
+        var text = ""
+        fun consider(r: Int, t: String) { if (r > rank) { rank = r; text = t } }
         for (catch in tryExpression.catches) {
             val typeKey = catch.parameter.returnTypeRef.coneType.classKey(session) ?: continue
             val shortType = typeKey.substringAfterLast('.')
@@ -406,19 +411,18 @@ class FlowEmissionAnalysis(
             // (Exception, Throwable, CancellationException, ...) that happens on any downstream failure, cancellation
             // or take()/first(): an error. With a narrow type it needs the collector to throw that type: a warning.
             if (blockEmitsTo(catch.block, emission.collector)) {
-                if (broad) report1(FlowRule.EMIT_AFTER_CAUGHT, SafeEmitErrors.EMIT_AFTER_CAUGHT, source,
-                    "the 'catch ($shortType)' clause of this try emits again", context, reporter)
-                else report1(FlowRule.EXCEPTION_TRANSPARENCY, SafeEmitErrors.EXCEPTION_TRANSPARENCY, source,
-                    "a try whose 'catch ($shortType)' clause emits again (it crashes if a downstream collector throws $shortType)", context, reporter)
-                return true
-            }
-            if (!broad) continue
-            if (!catchRethrows(catch)) {
-                report1(FlowRule.EXCEPTION_TRANSPARENCY, SafeEmitErrors.EXCEPTION_TRANSPARENCY, source, "try { } catch ($shortType)", context, reporter)
-                return true
+                if (broad) consider(3, "the 'catch ($shortType)' clause of this try emits again")
+                else consider(2, "a try whose 'catch ($shortType)' clause emits again (it crashes if a downstream collector throws $shortType)")
+            } else if (broad && !catchRethrows(catch)) {
+                consider(1, "try { } catch ($shortType)")
             }
         }
-        return false
+        when (rank) {
+            3 -> report1(FlowRule.EMIT_AFTER_CAUGHT, SafeEmitErrors.EMIT_AFTER_CAUGHT, source, text, context, reporter)
+            2, 1 -> report1(FlowRule.EXCEPTION_TRANSPARENCY, SafeEmitErrors.EXCEPTION_TRANSPARENCY, source, text, context, reporter)
+            else -> return false
+        }
+        return true
     }
 
     private fun blockEmitsTo(block: FirElement, collector: CollectorRef): Boolean {

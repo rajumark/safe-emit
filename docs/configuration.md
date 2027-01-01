@@ -72,3 +72,17 @@ Functions in your own code don't need this: the plugin reads their bodies.
 | `strict` | `true` is the same as `mode=strict` (kept for compatibility) |
 
 Pass them as `-P plugin:io.github.rajumark.kazoo.safe-emit:<option>=<value>`.
+
+## Seeing warnings next to errors
+
+`kotlinc` stops printing warnings once a file has errors. To see every finding in one build, add
+`-Xreport-all-warnings`:
+
+```kotlin
+kotlin {
+    compilerOptions { freeCompilerArgs.add("-Xreport-all-warnings") }
+}
+```
+
+Strict mode turns `exception-transparency` into an error too, so strict builds fail on code that only swallows a
+collector's exception.

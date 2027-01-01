@@ -74,6 +74,8 @@ Run-time error: `IllegalStateException: Flow invariant is violated: Emission fro
 
 A `catch (Exception)` (or `Throwable`, `CancellationException`, ...) or a `finally` emits again after an `emit()`
 in the `try`. When the collector throws, is cancelled, or stops early with `first()` / `take()`, the second emission fails.
+This holds even when a narrower `catch` (for example `catch (e: IOException) { throw e }`) comes first: every other
+exception still reaches the broad clause. When a `try` has several catch clauses, the plugin reports the most serious one once.
 
 ```kotlin
 // Unsafe
