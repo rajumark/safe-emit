@@ -106,7 +106,7 @@ every call, in the compiler and in the IDE's K2 analysis.
 `callbackFlow` with `send`, a value computed in `withContext` and emitted outside it, inner flows collected inside
 `withContext`, the `catch` operator, rethrowing catches, and hot flows. Where the compiler could not fully resolve a
 lambda's receiver or the call it is passed to, Safe Emit stays silent, because error recovery can bind `emit` to the
-wrong collector. 26 of the 64 test programs exist only to keep these cases quiet.
+wrong collector. 26 of the 65 test programs exist only to keep these cases quiet.
 
 ## Rules
 
@@ -336,7 +336,7 @@ Details: [docs/limitations.md](docs/limitations.md).
 ## Testing and reproducibility
 
 ```bash
-./gradlew :safe-emit-tests:verifyDiagnostics                 # 64 programs: expected vs reported diagnostics
+./gradlew :safe-emit-tests:verifyDiagnostics                 # 65 programs: expected vs reported diagnostics
 ./gradlew :safe-emit-tests:verifyDiagnostics -Pstrict=true   # the same in strict mode
 ./gradlew :safe-emit-tests:verifySeverities                  # modes, per-rule overrides, @Suppress (10 checks)
 ./gradlew :runtime-repro:run                                 # run every program WITHOUT the plugin
@@ -352,17 +352,26 @@ collection, `first()`, a collector that throws, and a slow collector. Outputs ar
 
 All numbers come from files in [`results/`](results) and [`mining/`](mining).
 
-**Test suite** (`results/summary.txt`, `results/runtime-outcomes.md`). 64 programs: 25 unsafe, 26 safe, 13 hard
+**Test suite** (`results/summary.txt`, `results/runtime-outcomes.md`). 65 programs: 25 unsafe, 26 safe, 14 hard
 (written to find misses). Run without the plugin, every unsafe and hard program fails (crash, or a swallowed
 collector exception) and no safe program does.
 
 | | Found | Missed | False alarms |
 |---|---|---|---|
-| Safe Emit (default mode) | 35 of 38 | 3 (documented known misses) | 0 |
-| Lint-style baseline (`results/baseline.txt`) | 23 of 38 | 15 | 5 |
+| Safe Emit (default mode) | 36 of 39 | 3 (documented known misses) | 0 |
+| Lint-style baseline (`results/baseline.txt`) | 23 of 39 | 16 | 5 |
 
 The baseline matches `emit` written lexically inside `withContext`/`launch`/`async`/`runBlocking`/`collectLatest`
 braces or inside a `try` with a `catch`.
+
+**Ablation** (`-Pablate=summaries|lambdas|exceptions` on `verifyDiagnostics`). Turning off interprocedural
+summaries leaves 29 of 39 found, turning off aliases and stored or local lambdas leaves 33, turning off the
+exception checks leaves 29, and turning off all three leaves 20. No setting raises a false alarm.
+
+**Planted violations** ([`results/mutation/`](results/mutation)). A script rewrote each of 292 statement-level
+`emit` calls in 21 of the corpus projects into a context switch, an emission from `runBlocking`, or an emitting
+broad `catch`. Of the 750 rewrites that are real Flow emissions, Safe Emit reports 738 (98.4%) at the planted
+line and reports nothing anywhere else.
 
 **Real bug fixes** (`results/real-bugs.md`). Nine public pull requests that fix a Flow contract violation. The
 failure was reproduced at run time for each. Safe Emit reports all nine before the fix. After the fix it is

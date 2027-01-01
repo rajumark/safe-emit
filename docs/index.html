@@ -60,7 +60,7 @@
     <div class="facts">
       <div class="fact"><b>9 of 9</b><span>real bug fixes from public repositories, each reproduced at run time, were flagged in the code before the fix</span></div>
       <div class="fact"><b>51</b><span>public reports and fix pull requests about these errors, classified by cause. The largest group, 25, is exception transparency.</span></div>
-      <div class="fact"><b>35 of 38</b><span>violations found in the 64-program test suite, with no false alarm. The 3 misses are documented.</span></div>
+      <div class="fact"><b>36 of 39</b><span>violations found in the 65-program test suite, with no false alarm. The 3 misses are documented.</span></div>
     </div>
   </section>
 
@@ -440,7 +440,7 @@ fun generate(): Flow&lt;String&gt; = flow {
     <h2>Measured results</h2>
     <p class="lead">From the repository's test suite and evaluation. The outputs are in the <a href="https://github.com/rajumark/safe-emit/tree/main/results" target="_blank" rel="noopener noreferrer">results</a> folder.</p>
     <div class="stats">
-      <div class="stat green"><div class="num">35 / 38</div><div class="lbl">violations found in 64 test programs (25 unsafe, 26 safe, 13 hard), no false alarms. A lint-style rule finds 23 and raises 5 false alarms.</div></div>
+      <div class="stat green"><div class="num">36 / 39</div><div class="lbl">violations found in 65 test programs (25 unsafe, 26 safe, 14 hard), no false alarms. A lint-style rule finds 23 and raises 5 false alarms.</div></div>
       <div class="stat"><div class="num">9 / 9</div><div class="lbl">real bug fixes flagged before the fix; one project keeps 3 false alarms after it</div></div>
       <div class="stat yellow"><div class="num">28</div><div class="lbl">open-source projects scanned, 2.2M lines: 1 finding, a real violation in the KaMPKit sample</div></div>
       <div class="stat coral"><div class="num">+0.1%</div><div class="lbl">total compile time across those 28 projects; the checker itself took at most 60 ms per project</div></div>

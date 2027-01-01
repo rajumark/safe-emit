@@ -1,0 +1,14 @@
+bitwarden_android	core/src/main/kotlin/com/bitwarden/core/data/repository/util/SharedFlowExtensions.kt	23	invalid: MutableSharedFlow.emit (hot flow)
+bitwarden_android	core/src/main/kotlin/com/bitwarden/core/data/repository/util/SharedFlowExtensions.kt	28	invalid: MutableSharedFlow.emit (hot flow)
+cashapp_molecule	molecule-runtime/src/commonMain/kotlin/app/cash/molecule/molecule.kt	116	invalid: inside a comment
+duckduckgo_Android	network-protection/network-protection-impl/src/main/java/com/duckduckgo/networkprotection/impl/exclusion/ui/NetpAppExclusionListViewModel.kt	230	invalid: MutableStateFlow.emit (hot flow)
+duckduckgo_Android	app-tracking-protection/vpn-impl/src/main/java/com/duckduckgo/mobile/android/vpn/apps/ManageAppsProtectionViewModel.kt	86	invalid: MutableStateFlow.emit (hot flow)
+thunderbird_thunderbird-android	legacy/ui/base/src/main/java/com/fsck/k9/ui/base/loader/LiveDataLoader.kt	33	invalid: LiveDataScope.emit
+thunderbird_thunderbird-android	legacy/ui/base/src/main/java/com/fsck/k9/ui/base/loader/LiveDataLoader.kt	50	invalid: LiveDataScope.emit
+thunderbird_thunderbird-android	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/managefolders/FolderSettingsViewModel.kt	54	invalid: LiveDataScope.emit
+thunderbird_thunderbird-android	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/managefolders/FolderSettingsViewModel.kt	65	invalid: LiveDataScope.emit
+duckduckgo_Android	duckchat/duckchat-impl/src/main/java/com/duckduckgo/duckchat/impl/nativeinput/NewChatDetector.kt	97	miss: partial resolution
+duckduckgo_Android	duckchat/duckchat-impl/src/main/java/com/duckduckgo/duckchat/impl/nativeinput/NewChatDetector.kt	103	miss: partial resolution
+mihonapp_mihon	app/src/main/java/eu/kanade/tachiyomi/data/download/Downloader.kt	597	miss: partial resolution
+thunderbird_thunderbird-android	feature/mail/message/list/internal/src/main/kotlin/net/thunderbird/feature/mail/message/list/internal/domain/usecase/CreateArchiveFolder.kt	107	miss: emit passed as a function value (::emit)
+thunderbird_thunderbird-android	feature/mail/message/list/internal/src/main/kotlin/net/thunderbird/feature/mail/message/list/internal/domain/usecase/CreateArchiveFolder.kt	117	miss: emit passed as a function value (::emit)
