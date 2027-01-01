@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kazoo Safe Emit · Catch Kotlin Flow crashes at compile time</title>
+<title>Safe Emit · Catch Kotlin Flow crashes at compile time</title>
 <meta name="description" content="A Kotlin K2 compiler plugin that finds Kotlin Flow context-preservation and exception-transparency crashes at compile time.">
-<meta property="og:title" content="Kazoo Safe Emit">
+<meta property="og:title" content="Safe Emit">
 <meta property="og:description" content="Catch Kotlin Flow crashes at compile time. A K2 (FIR) compiler plugin.">
 <meta property="og:image" content="assets/banner.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@
   /* top bar */
   .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
   .brand { font-weight: 800; font-size: 18px; color: var(--ink); letter-spacing: -0.01em; }
-  .brand span { color: var(--accent); }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
   .nav ul { list-style: none; display: flex; gap: 22px; margin: 0; padding: 0; font-size: 15px; font-weight: 500; }
   .nav ul a { color: var(--muted); }
   .nav ul a:hover { color: var(--ink); text-decoration: none; }
@@ -150,7 +150,7 @@
 <div class="wrap">
 
   <nav class="nav">
-    <a class="brand" href="#">Kazoo <span>Safe Emit</span></a>
+    <a class="brand" href="#">Safe Emit <small class="pill">Kazoo</small></a>
     <ul>
       <li><a href="#example">Example</a></li>
       <li><a href="#rules">Rules</a></li>
@@ -161,10 +161,10 @@
   </nav>
 
   <header class="hero">
-    <img class="banner" src="assets/banner.png" alt="Kazoo Safe Emit: catch Kotlin Flow crashes at compile time" width="1600" height="520">
+    <img class="banner" src="assets/banner.png" alt="Safe Emit by Kazoo: catch Kotlin Flow crashes at compile time" width="1600" height="520">
     <div class="hero-text">
       <h1>Kotlin Flow crashes, caught at compile time</h1>
-      <p>Kazoo Safe Emit is a K2 compiler plugin. It finds Flow code that compiles fine but throws
+      <p>Safe Emit is a K2 compiler plugin. It finds Flow code that compiles fine but throws
         <code>IllegalStateException</code> at run time, and reports it while you build or as you type.</p>
       <div class="buttons">
         <a class="btn primary" href="getting-started.html">Get started</a>
@@ -197,7 +197,7 @@
 <span class="c">// or: compute in withContext, emit outside</span>
 <span class="k">val</span> user = <span class="f">withContext</span>(Dispatchers.IO) { <span class="f">loadUser</span>() }
 <span class="f">emit</span>(user)</code></pre>
-        <div class="runtime">No diagnostic. Kazoo Safe Emit knows that computing a value in <code>withContext</code> and emitting it afterwards is fine.</div>
+        <div class="runtime">No diagnostic. Safe Emit knows that computing a value in <code>withContext</code> and emitting it afterwards is fine.</div>
       </div>
     </div>
   </section>
@@ -226,7 +226,7 @@
 
   <section>
     <h2>It follows the emit, not just the text</h2>
-    <p class="lead">A lint rule that looks for <code>emit</code> inside <code>withContext</code> misses most real bugs. Kazoo Safe Emit runs in the K2 frontend, with full types, so it also sees:</p>
+    <p class="lead">A lint rule that looks for <code>emit</code> inside <code>withContext</code> misses most real bugs. Safe Emit runs in the K2 frontend, with full types, so it also sees:</p>
     <ul class="list">
       <li><b>Helper functions</b> that emit on behalf of the flow</li>
       <li><b>Collectors passed as parameters</b> to other functions</li>
@@ -289,7 +289,7 @@
   </section>
 
   <footer>
-    <span>Kazoo Safe Emit · by <a href="https://github.com/rajumark">Raju Shingadiya</a></span>
+    <span>Safe Emit, part of Kazoo · by <a href="https://github.com/rajumark">Raju Shingadiya</a></span>
     <span><a href="https://github.com/rajumark/safe-emit">Source on GitHub</a> · <a href="guide.html">Full docs</a></span>
   </footer>
 
