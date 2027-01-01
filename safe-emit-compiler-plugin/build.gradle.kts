@@ -1,6 +1,9 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinJvm
+
 plugins {
     kotlin("jvm")
-    `maven-publish`
+    id("com.vanniktech.maven.publish")
 }
 val kotlinVersion: String by project
 dependencies {
@@ -13,6 +16,13 @@ kotlin {
     }
 }
 java { targetCompatibility = JavaVersion.VERSION_17; sourceCompatibility = JavaVersion.VERSION_17 }
-publishing {
-    publications { create<MavenPublication>("maven") { from(components["java"]); artifactId = "safe-emit" } }
+
+// io.github.rajumark.kazoo:safe-emit on Maven Central. The Gradle plugin adds this artifact to kotlinc.
+mavenPublishing {
+    configure(KotlinJvm(javadocJar = JavadocJar.Empty(), sourcesJar = true))
+    coordinates("io.github.rajumark.kazoo", "safe-emit", project.version.toString())
+    pom {
+        name.set("Safe Emit")
+        description.set("K2 compiler plugin that catches Kotlin Flow context and exception-transparency crashes at compile time")
+    }
 }
