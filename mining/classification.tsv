@@ -1,0 +1,52 @@
+report	kind	category	where_the_bug_lives	flow_safe_expectation	note
+Ahoo-Wang/Wow#5479	issue	TRANSPARENCY	library	default	retry loop re-emits after a downstream IOException
+C2CWL/CLmA#73	pr	OTHER_COROUTINE	app	check-on-code	launch { collect { callback that emits } }
+Cuering/LanXin-Android#74	pr	TRANSPARENCY	app	default	emit inside catch (Throwable / CancellationException); same bug as #75
+DataDog/dd-trace-java#4718	issue	ENVIRONMENT	instrumentation	out-of-scope	tracing agent adds a context element
+ExpeditionMoon/PharmMaster#35	issue	OTHER_COROUTINE	app	default	collectLatest inside flow { } then emit
+Flow-Media-Client/Flow-release#78	issue	OTHER_COROUTINE	app (closed source)	unknown	obfuscated stack trace only
+HenTovar/SportPro#43	pr	TRANSPARENCY	app	default	try/catch around emit, first() aborts and catch re-emits
+JMAN730/opendroid#81	issue	TRANSPARENCY	app	default	catch (Throwable) { emit(error text) } (latent; reported as a UX bug)
+JetBrains/koog#1775	issue	CONTEXT_LIBRARY	library	strict	emission inside a Ktor execute { } block that runs on the engine dispatcher
+JetBrains/koog#2245	issue	CONTEXT_LIBRARY	library	strict	same pattern on iOS
+Kamel-Media/Kamel#17	issue	TRANSPARENCY	library	default	try/catch around emit in loadImage*Resource
+Kotlin/kotlinx-rpc#147	issue	UNCLEAR	sample	unknown	not enough detail in the report
+Kotlin/kotlinx.coroutines#1386	issue	QUESTION	-	-	custom AbstractFlow, discussion of suspension
+Kotlin/kotlinx.coroutines#1421	issue	QUESTION	-	-	operator question
+Kotlin/kotlinx.coroutines#1440	issue	OTHER_COROUTINE	library/operator	unknown	flatMapMerge concurrency
+Kotlin/kotlinx.coroutines#1990	issue	TRANSPARENCY	-	default	emit in finally / onCompletion semantics
+Kotlin/kotlinx.coroutines#2095	issue	TRANSPARENCY	-	default	question about catch + emit
+Kotlin/kotlinx.coroutines#2860	issue	TRANSPARENCY	-	out-of-scope	retry + wrapped exception semantics
+Kotlin/kotlinx.coroutines#2944	issue	CONTEXT_SWITCH	app	default	launch(flowContext) { ... withContext(flowContext) { emit } } (the currentCoroutineContext trap)
+Kotlin/kotlinx.coroutines#3480	issue	OTHER_COROUTINE	app/operator	strict	onEach { emit } upstream of sample()
+Kotlin/kotlinx.coroutines#3702	issue	ENVIRONMENT	app	out-of-scope	custom context element
+ProdigyV21/ARVIO#667	pr	TRANSPARENCY	app	default	withTimeout + catch that emits
+SLNE-Development-Archive/surf-cloud#102	issue	OTHER_COROUTINE	app	check-on-code	emission from async
+Taewan-P/gpt_mobile#345	issue	TRANSPARENCY	app/library	unknown	emission after abort
+ThanosFisherman/BlueFlow#2	issue	TRANSPARENCY	library	default	emit in catch after IOException
+Xposed-Modules-Repo/com.niki914.zafiro#1	issue	TRANSPARENCY	app	unknown	emission after downstream IndexOutOfBounds
+aallam/openai-kotlin#468	issue	CONTEXT_LIBRARY	library	strict	Ktor 3.5 runs execute { } on Dispatchers.IO
+adinunzio10/rd-watch#45	pr	OTHER_COROUTINE	app	check-on-code	concurrent emission in search service
+airbnb/mavericks#677	issue	OTHER_COROUTINE	library	unknown	flowWhenStarted internals after coroutines 1.7
+aiyu-ayaan/BIT-App#26	issue	TRANSPARENCY	app	default	emit in catch after NPE downstream
+eigger/hassble-android#77	pr	TRANSPARENCY	app	default (warning)	retry loop swallows downstream failures, every later emit fails silently
+ghostbyte-dev/pixelix#342	issue	TRANSPARENCY	app	default	emit in catch after navigation exception downstream
+grpc/grpc-kotlin#155	issue	UNCLEAR	library	unknown	flowOn on request flow fails silently
+just-ai/aimybox-android-sdk#98	issue	TRANSPARENCY	library	unknown	only a stack trace
+jsixface/ddash#9	issue	UNCLEAR	app	unknown	log excerpt only
+korlibs/korge#1733	issue	CONTEXT_SWITCH	library	check-on-code	Vfs.listFlow emits on another dispatcher on native
+ktorio/ktor#4931	issue	ENVIRONMENT	framework	out-of-scope	class-loader-aware interceptor in dev mode
+larrybwosi/workspace#454	pr	TRANSPARENCY	app	default	repository flows wrap emit in try/catch
+leorod/vidrierapp#22	pr	TRANSPARENCY	app	default	emit inside try/catch, found by new tests
+micronaut-projects/micronaut-tracing#18	issue	ENVIRONMENT	instrumentation	out-of-scope	tracing dispatcher
+niki914/s3ss10n#1	issue	OTHER_COROUTINE	library	check-on-code	default Flow adapter emits from another coroutine
+ohs-foundation/android-fhir#1654	issue	TRANSPARENCY	library	default	DownloaderImpl emits Failure in catch (same code as #2327)
+open-telemetry/opentelemetry-java-instrumentation#21159	issue	ENVIRONMENT	instrumentation	out-of-scope	span context element added on tail call
+powersync-ja/powersync-kotlin#316	issue	CONTEXT_LIBRARY	library	strict	Ktor 3.4 runs execute { } on the engine dispatcher
+relaycorp/awala-poweb-jvm#323	issue	TRANSPARENCY	library	default	emit after EOFException in catch (same library as relaynet-gateway-android#710)
+romaindalichamp/TerminalTabTailor#15	issue	TRANSPARENCY	platform	unknown	IntelliJ platform internals
+sangyeons57/TPPPK#48	issue	TRANSPARENCY	app	default	emit(Failure) in catch after AbortFlowException (first())
+theabhishekchandra/ZeroDroid#37	pr	TRANSPARENCY	app	default	analyzers catch cancellation and emit
+tuku13/szakdogadmin-android-app#45	issue	TRANSPARENCY	app	default	emit(Error) in catch
+uniflow-kt/uniflow-kt#55	issue	OTHER_COROUTINE	library	strict	onEach { } with flatMapMerge
+yuroyami/KiteCore#74	issue	TRANSPARENCY	library	future-work	emit inside a user helper that catches (runCatchingCancellable)

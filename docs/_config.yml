@@ -1,0 +1,3 @@
+title: Kazoo Safe Emit
+description: Compile-time checks for Kotlin Flow context preservation and exception transparency
+theme: jekyll-theme-cayman
