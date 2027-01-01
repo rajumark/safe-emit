@@ -16,7 +16,8 @@ repository secrets, so no password, token or key is ever stored in this reposito
 
 ## One-time setup
 
-Only the project owner can do these steps, on their own accounts and their own computer.
+Only the project owner can do these steps, on their own accounts. Everything works from a phone's browser; no
+computer is needed.
 
 ### 1. Maven Central namespace
 
@@ -26,81 +27,64 @@ should show as verified. It also covers `io.github.rajumark.kazoo`, so nothing n
 ### 2. Central Portal user token
 
 In the Central Portal, open the user token page from your account menu (central.sonatype.com/usertoken) and
-generate a token. It gives a username and a password. Those two values become the `MAVEN_CENTRAL_USERNAME` and
-`MAVEN_CENTRAL_PASSWORD` secrets. If a token was ever pasted anywhere else, revoke it there and make a new one.
+generate a token. It gives a username and a password. If a token was ever pasted anywhere else, revoke it and
+make a new one.
 
-### 3. GPG signing key
+### 3. Add the repository secrets
 
-Maven Central needs every file signed. An existing key works. To make a new one:
+Open **github.com/rajumark/safe-emit/settings/secrets/actions** (on a phone, the browser's "Desktop site" option
+shows the full settings page), tap **New repository secret**, and type each value straight into GitHub:
 
-```bash
-gpg --full-generate-key            # RSA, 4096 bits, with a passphrase
-gpg --list-secret-keys --keyid-format=long
-```
+| Secret | Value | Needed |
+|---|---|---|
+| `MAVEN_CENTRAL_USERNAME` | User token username (step 2) | Yes |
+| `MAVEN_CENTRAL_PASSWORD` | User token password (step 2) | Yes |
+| `GRADLE_PUBLISH_KEY` | Plugin Portal API key (step 5) | For the Plugin Portal |
+| `GRADLE_PUBLISH_SECRET` | Plugin Portal API secret (step 5) | For the Plugin Portal |
+| `SIGNING_KEY`, `SIGNING_KEY_PASSWORD` | Your own ASCII-armored GPG private key and its passphrase | No (see step 4) |
 
-Publish the public key so Maven Central can check the signatures:
+### 4. Signing
 
-```bash
-gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
-gpg --keyserver keys.openpgp.org --send-keys <KEY_ID>
-```
+Maven Central needs every file signed with a GPG key whose public half is on a keyserver it checks
+(keyserver.ubuntu.com, keys.openpgp.org or pgp.mit.edu).
 
-The private key, exported as an ASCII-armored block, becomes `SIGNING_KEY`, and its passphrase becomes
-`SIGNING_KEY_PASSWORD`.
+- **Without a signing secret (default):** each release run creates a one-time key, uploads its public half to
+  keyserver.ubuntu.com and keys.openpgp.org, waits until the keyserver serves it, and signs with it. The private
+  half only exists inside that run and is deleted when it ends. The fingerprint is shown in the run's summary.
+- **With `SIGNING_KEY` set:** your own key signs instead. Every release is then signed by the same key, which people
+  who verify signatures can recognise across versions. You can switch to this later from a computer.
 
-### 4. Gradle Plugin Portal API key
+The one-time key is a trade-off: Maven Central accepts it, but each release carries a different key with no link
+to your identity, so a signature shows the files weren't changed after the release, not who made them.
 
-Sign in at [plugins.gradle.org](https://plugins.gradle.org) **with the GitHub account `rajumark`**. The portal only
-accepts `io.github.rajumark.*` plugin ids from the account linked to that GitHub user. Open your profile, then
-**API Keys**. The key and secret become `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
+### 5. Gradle Plugin Portal API key (can come later)
 
-### 5. Add the repository secrets
-
-In the repository, open **Settings > Secrets and variables > Actions > New repository secret** and add:
-
-| Secret | Value |
-|---|---|
-| `MAVEN_CENTRAL_USERNAME` | User token username (step 2) |
-| `MAVEN_CENTRAL_PASSWORD` | User token password (step 2) |
-| `SIGNING_KEY` | Whole ASCII-armored private key, `-----BEGIN PGP PRIVATE KEY BLOCK-----` through `-----END ...-----` |
-| `SIGNING_KEY_PASSWORD` | The key's passphrase |
-| `GRADLE_PUBLISH_KEY` | Plugin Portal API key (step 4) |
-| `GRADLE_PUBLISH_SECRET` | Plugin Portal API secret (step 4) |
-
-With the GitHub CLI you can add them without copying anything through the clipboard. Each command prompts for the
-value, or reads it from a pipe:
-
-```bash
-gh secret set MAVEN_CENTRAL_USERNAME -R rajumark/safe-emit
-gh secret set MAVEN_CENTRAL_PASSWORD -R rajumark/safe-emit
-gpg --armor --export-secret-keys <KEY_ID> | gh secret set SIGNING_KEY -R rajumark/safe-emit
-gh secret set SIGNING_KEY_PASSWORD -R rajumark/safe-emit
-gh secret set GRADLE_PUBLISH_KEY -R rajumark/safe-emit
-gh secret set GRADLE_PUBLISH_SECRET -R rajumark/safe-emit
-```
+Sign in at [plugins.gradle.org](https://plugins.gradle.org) **with the GitHub account `rajumark`** (use "Login with
+GitHub"). The portal only accepts `io.github.rajumark.*` plugin ids from the account linked to that GitHub user.
+Open your profile, then **API Keys**, and add the key and secret as `GRADLE_PUBLISH_KEY` and
+`GRADLE_PUBLISH_SECRET`. Until both are set, the release skips the Plugin Portal and publishes only to Maven
+Central; the Gradle plugin is still usable from Maven Central with `mavenCentral()` in `pluginManagement`.
 
 ## Releasing a version
 
-1. Set the version in `gradle.properties` (`safeEmitVersion=0.1.0`) and push that commit.
-2. Tag it and push the tag:
+The version comes from `gradle.properties` (`safeEmitVersion=0.1.0`). On github.com (works on a phone):
 
-   ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
+1. Open **github.com/rajumark/safe-emit/releases/new**.
+2. Under **Choose a tag**, type `v0.1.0` and pick **Create new tag: v0.1.0 on publish**. Target: `main`.
+3. Give it a title such as `Safe Emit 0.1.0` and tap **Publish release**.
 
-The workflow checks that the tag matches `safeEmitVersion`, runs the tests, uploads both Maven artifacts to Maven
-Central and releases them, then publishes the Gradle plugin to the Plugin Portal.
+Creating the tag starts the **Release** workflow. It checks that the tag matches `safeEmitVersion`, runs the
+tests, signs and uploads both Maven artifacts to Maven Central and releases them, then publishes the Gradle plugin
+to the Plugin Portal if its secrets are set. Follow it under the **Actions** tab.
+
+From a computer the same thing is `git tag v0.1.0 && git push origin v0.1.0`.
 
 ### First release: review before it goes public
 
 A Maven Central release can't be deleted. For the first one you may prefer to look at it before it goes out:
 
-1. In **Actions > Release > Run workflow**, leave **Release on Maven Central automatically** unticked and untick
-   **Also publish to the Gradle Plugin Portal**.
+1. In **Actions > Release > Run workflow**, leave **Release on Maven Central automatically** unticked.
 2. When the run finishes, open **Deployments** in the Central Portal, check the files, and press **Publish**.
-3. Run the workflow once more with only the Plugin Portal box ticked, or publish that part from your computer with
-   `./gradlew :safe-emit-gradle-plugin:publishPlugins`.
 
 ### What happens next
 
