@@ -237,7 +237,6 @@ p.runtime-box.small { color: #f3d3cc; }
 .method li { counter-increment: m; position: relative; padding-left: 44px; color: var(--ink-2); font-size: 15.5px; }
 .method li::before { content: counter(m); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; display: grid; place-items: center; font-weight: 800; background: url("art/wash-blue.svg") no-repeat center / 100% 100%; }
 .method li b { color: var(--ink); }
-.video-slot[hidden] { display: none; }
 
 /* grid children must be allowed to shrink, or long code lines widen the page */
 .compare > *, .split > *, .install > *, .cards > *, .stats > *, .docs > *, .docs-layout > * { min-width: 0; }
