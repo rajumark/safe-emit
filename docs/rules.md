@@ -100,8 +100,8 @@ Run-time error: `IllegalStateException: Flow exception transparency is violated:
 
 ## FLOW_EXCEPTION_TRANSPARENCY
 
-`emit()` sits in a `try` whose broad `catch` neither emits nor rethrows, or inside `runCatching { }`, or in a `try`
-whose narrow `catch (SomeException)` emits again. The first two swallow the collector's exceptions, cancellation,
+`emit()` sits in a `try` whose broad `catch` neither emits nor rethrows, inside `runCatching { }` or
+`withTimeoutOrNull { }`, or in a `try` whose narrow `catch (SomeException)` emits again. The first two swallow the collector's exceptions, cancellation,
 and `first()` / `take()` aborts: nothing crashes, but failures vanish, and in a loop every later emission fails silently.
 
 ```kotlin
@@ -118,6 +118,23 @@ flow {
         val value = try { read() } catch (e: IOException) { continue }
         emit(value)
     }
+}
+```
+
+`withTimeoutOrNull` is in this list because it catches its own timeout even when the timeout fires while the
+collector is working. The flow then carries on and emits again, which fails:
+
+```kotlin
+// Warning, and a crash with a slow collector
+flow {
+    withTimeoutOrNull(30_000) { upstream.collect { emit(it) } }
+    emit(Done)
+}
+
+// Fine: time out the work, not the collector
+channelFlow {
+    withTimeoutOrNull(30_000) { upstream.collect { send(it) } }
+    send(Done)
 }
 ```
 

@@ -19,7 +19,7 @@ Built and tested with **Kotlin 2.5.0** and **kotlinx-coroutines 1.11.0**.
 | `FLOW_EMIT_CONTEXT_VIOLATION` | `context` | error | emission inside a block that changes the coroutine context (directly, through helpers, collector parameters, stored lambdas, local functions, aliases) |
 | `FLOW_EMIT_FROM_OTHER_COROUTINE` | `other-coroutine` | error | emission from `launch`, `async`, `runBlocking`, `collectLatest`, `mapLatest`, `channelFlow`, ... |
 | `FLOW_EMIT_AFTER_CAUGHT_EMISSION` | `emit-after-catch` | error | a broad `catch` (`Exception`, `Throwable`, ...) or a `finally` that emits again after an `emit()` in the `try` |
-| `FLOW_EXCEPTION_TRANSPARENCY` | `exception-transparency` | warning | `emit()` inside `try/catch (Throwable/Exception/...)` that doesn't rethrow, inside `runCatching { }`, or in a `try` whose narrow `catch` emits again |
+| `FLOW_EXCEPTION_TRANSPARENCY` | `exception-transparency` | warning | `emit()` inside `try/catch (Throwable/Exception/...)` that doesn't rethrow, inside `runCatching { }` or `withTimeoutOrNull { }`, or in a `try` whose narrow `catch` emits again |
 | `FLOW_EMIT_IN_UNRESOLVED_LAMBDA` | `unresolved-lambda` | off | emission in a non-inline lambda whose execution context Kazoo Safe Emit can't prove (strict mode) |
 
 `MutableSharedFlow` / `MutableStateFlow` emissions are never flagged: hot flows accept emissions from any context.
@@ -65,7 +65,7 @@ yellow for warnings) on the `emit` call itself, with the same message and quick 
 |---|---|
 | `safe-emit-compiler-plugin/` | the FIR plugin: registrar, library model, checker, interprocedural summaries, diagnostics |
 | `safe-emit-gradle-plugin/` | `KotlinCompilerPluginSupportPlugin` that adds the compiler plugin and its options |
-| `safe-emit-tests/testData/` | `unsafe/` (24 crashing cases), `safe/` (25 legal cases), `hard/` (12 cases built to find missed bugs) |
+| `safe-emit-tests/testData/` | `unsafe/` (25 failing cases), `safe/` (25 legal cases), `hard/` (12 cases built to find missed bugs) |
 | `safe-emit-tests/` | runners: `verifyDiagnostics`, `verifySeverities`, `scanCorpus` |
 | `runtime-repro/` | compiles the same test files **without** the plugin and runs them, to record the real crash for each case |
 | `baseline/` | a syntactic (lint-style) baseline for comparison |
@@ -76,7 +76,7 @@ yellow for warnings) on the `emit` call itself, with the same message and quick 
 ## Reproduce the results
 
 ```bash
-gradle :safe-emit-tests:verifyDiagnostics                 # 61 cases, expected vs reported diagnostics
+gradle :safe-emit-tests:verifyDiagnostics                 # 62 cases, expected vs reported diagnostics
 gradle :safe-emit-tests:verifyDiagnostics -Pstrict=true   # same cases in strict mode
 gradle :safe-emit-tests:verifySeverities                  # modes, per-rule overrides, @Suppress
 gradle :runtime-repro:run                                 # what each case does at run time without the plugin
