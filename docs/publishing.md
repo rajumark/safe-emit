@@ -67,7 +67,8 @@ Central; the Gradle plugin is still usable from Maven Central with `mavenCentral
 
 To put a version that is already on Maven Central onto the Plugin Portal afterwards, open **Actions > Release >
 Run workflow**, untick **Publish to Maven Central**, keep **Also publish to the Gradle Plugin Portal** ticked, and
-run it on the release tag (for example `v0.1.0`) under **Use workflow from > Tags**.
+run it from `main`. Do this before `main` changes the Gradle plugin or `safeEmitVersion`, so the Plugin Portal gets
+the same code that was released.
 
 ## Releasing a version
 
