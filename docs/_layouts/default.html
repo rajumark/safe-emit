@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}Safe Emit</title>
+<meta name="description" content="{{ site.description }}">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+{%- assign pages_nav = "guide|Overview,getting-started|Getting started,rules|Rules,configuration|Configuration,ide|IDE highlighting,how-it-works|How it works,limitations|Limitations" | split: "," -%}
+{%- assign here = page.name | remove: ".md" | remove: ".html" -%}
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="">Safe Emit <span class="pill">Kazoo</span></a>
+    <ul>
+      <li class="hide-sm"><a href="index.html">Home</a></li>
+      <li><a class="active" href="guide.html">Docs</a></li>
+      <li><a href="https://github.com/rajumark/safe-emit">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <div class="docs-layout">
+    <aside class="sidebar box alt">
+      <h4>Documentation</h4>
+      <ul>
+        {%- for item in pages_nav -%}
+        {%- assign parts = item | split: "|" %}
+        <li><a href="{{ parts[0] }}.html"{% if parts[0] == here %} class="current"{% endif %}>{{ parts[1] }}</a></li>
+        {%- endfor %}
+      </ul>
+      <img class="side-art" src="assets/art/rule-transparency.svg" alt="">
+    </aside>
+
+    <main class="content">
+      <img class="page-art" src="assets/art/art-stream.svg" alt="">
+      {{ content }}
+      <div class="pager">
+        {%- for item in pages_nav -%}
+          {%- assign parts = item | split: "|" -%}
+          {%- if parts[0] == here -%}
+            {%- assign prev_i = forloop.index0 | minus: 1 -%}
+            {%- assign next_i = forloop.index0 | plus: 1 -%}
+            {%- if prev_i >= 0 -%}{%- assign p = pages_nav[prev_i] | split: "|" -%}<a class="btn" href="{{ p[0] }}.html">← {{ p[1] }}</a>{%- else -%}<span></span>{%- endif -%}
+            {%- if next_i < forloop.length -%}{%- assign n = pages_nav[next_i] | split: "|" -%}<a class="btn" href="{{ n[0] }}.html">{{ n[1] }} →</a>{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <div class="row">
+      <span>Safe Emit, part of Kazoo · by <a href="https://github.com/rajumark">Raju Shingadiya</a></span>
+      <span><a href="https://github.com/rajumark/safe-emit">Source on GitHub</a> · <a href="index.html">Home</a></span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,3 +1,16 @@
-title: Kazoo Safe Emit
+title: Safe Emit
 description: Compile-time checks for Kotlin Flow context preservation and exception transparency
-theme: jekyll-theme-cayman
+baseurl: "/safe-emit"
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

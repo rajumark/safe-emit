@@ -1,6 +1,9 @@
+---
+title: IDE highlighting
+---
 # IDE highlighting
 
-Kazoo Safe Emit reports ordinary K2 (FIR) diagnostics. In K2 mode, IntelliJ IDEA and Android Studio run compiler
+Safe Emit reports ordinary K2 (FIR) diagnostics. In K2 mode, IntelliJ IDEA and Android Studio run compiler
 plugins while you edit, so its findings appear as you type: a red underline for errors and a yellow one for
 warnings, on the `emit` call itself, with the full message on hover and the usual "Suppress" quick fix.
 

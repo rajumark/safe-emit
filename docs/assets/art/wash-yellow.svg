@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="140" viewBox="0 0 200 140">
+<defs>
+<filter id="wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+<filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="14"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
+</defs>
+<g filter="url(#wc)" opacity="0.9"><path d="M30 40 C60 10 140 14 170 40 C196 64 180 118 130 124 C80 130 20 120 18 84 C16 64 20 50 30 40 Z" fill="#f2d27a"/></g>
+</svg>

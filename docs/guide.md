@@ -1,6 +1,9 @@
-# Kazoo Safe Emit
+---
+title: Overview
+---
+# Safe Emit
 
-Kazoo Safe Emit is a Kotlin K2 compiler plugin. It finds Kotlin Flow code that compiles fine but crashes at run time,
+Safe Emit is a Kotlin K2 compiler plugin. It finds Kotlin Flow code that compiles fine but crashes at run time,
 and reports it while you build, or as you type in the IDE.
 
 ```kotlin
@@ -27,7 +30,7 @@ Kotlin Flow has two rules that the compiler doesn't enforce:
 2. **Exception transparency:** a flow doesn't catch what its collector throws and keep emitting.
 
 Breaking either rule throws `IllegalStateException` at run time, often only on a rare path (a failed request, a
-cancelled screen, a `first()` call). Kazoo Safe Emit checks both at compile time, including the cases a plain lint
+cancelled screen, a `first()` call). Safe Emit checks both at compile time, including the cases a plain lint
 rule misses: helpers that emit, collectors passed as parameters, lambdas that other functions run on another
 dispatcher, local functions, and aliases.
 

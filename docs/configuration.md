@@ -1,3 +1,6 @@
+---
+title: Configuration
+---
 # Configuration
 
 ```kotlin
@@ -46,7 +49,7 @@ fun legacy(): Flow<Int> = flow { ... }
 
 ## Teach it about your libraries
 
-Kazoo Safe Emit knows the kotlinx.coroutines functions. If a library runs your lambda somewhere else, list it:
+Safe Emit knows the kotlinx.coroutines functions. If a library runs your lambda somewhere else, list it:
 
 ```kotlin
 kazooSafeEmit {

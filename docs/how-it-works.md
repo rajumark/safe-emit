@@ -1,6 +1,9 @@
+---
+title: How it works
+---
 # How it works
 
-Kazoo Safe Emit registers a `FirAdditionalCheckersExtension` with a function-call checker. It runs in the K2
+Safe Emit registers a `FirAdditionalCheckersExtension` with a function-call checker. It runs in the K2
 frontend after resolution, so every call, receiver and lambda already has its resolved symbol and type.
 
 ## 1. Find emissions

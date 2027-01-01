@@ -1,6 +1,9 @@
+---
+title: Limitations
+---
 # Known limits
 
-Kazoo Safe Emit aims to report real crashes without false alarms. These are the cases it can't see, or chooses not
+Safe Emit aims to report real crashes without false alarms. These are the cases it can't see, or chooses not
 to guess about.
 
 ## Bugs it can miss (false negatives)

@@ -1,3 +1,6 @@
+---
+title: Rules
+---
 # Rules
 
 Each rule has an id (used by `@Suppress` and the severity settings) and a short name.
@@ -142,7 +145,7 @@ channelFlow {
 
 ## FLOW_EMIT_IN_UNRESOLVED_LAMBDA (strict mode)
 
-`emit()` runs in a non-inline lambda passed to a library function whose behaviour Kazoo Safe Emit doesn't know, so
+`emit()` runs in a non-inline lambda passed to a library function whose behaviour Safe Emit doesn't know, so
 it can't prove the context is kept. Off by default; a warning in strict mode. You can teach the plugin what such
 functions do (see [Configuration](configuration.md#teach-it-about-your-libraries)).
 

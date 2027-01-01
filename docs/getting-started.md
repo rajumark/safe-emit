@@ -1,3 +1,6 @@
+---
+title: Getting started
+---
 # Getting started
 
 ## Gradle (Kotlin/JVM, Android, Multiplatform)
