@@ -39,6 +39,7 @@ import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
@@ -303,10 +304,11 @@ class FlowEmissionAnalysis(
                 is FirAnonymousFunction -> {
                     // If the compiler could not resolve this lambda's receiver, `emit` may have been bound to an
                     // outer collector only as error recovery. Stay silent rather than guess.
-                    if (element.receiverParameter?.typeRef?.coneType is org.jetbrains.kotlin.fir.types.ConeErrorType) return
+                    if (element.receiverParameter?.typeRef?.coneType?.hasErrorDeep() == true) return
                     val ownerCall = findOwningCall(elements, i, element)
                     if (ownerCall != null && (ownerCall.calleeReference !is FirResolvedNamedReference ||
-                            ownerCall.resolvedType is org.jetbrains.kotlin.fir.types.ConeErrorType)) return
+                            ownerCall.resolvedType.hasErrorDeep() ||
+                            ownerCall.extensionReceiver?.resolvedType?.hasErrorDeep() == true)) return
                     if (ownerCall == null) {
                         // `val push: suspend (Int) -> Unit = { emit(it) }` and later `withContext(IO) { push(1) }`
                         val stored = storedLambdaEffect(elements, i, element)
@@ -511,3 +513,9 @@ class FlowEmissionAnalysis(
         }
     }
 }
+
+/** True when the type, or any of its type arguments, failed to resolve. Code like that doesn't compile, and the
+ *  compiler's error recovery can bind `emit` to the wrong collector, so the checker stays silent on it. */
+internal fun org.jetbrains.kotlin.fir.types.ConeKotlinType.hasErrorDeep(depth: Int = 0): Boolean =
+    this is org.jetbrains.kotlin.fir.types.ConeErrorType ||
+        (depth < 6 && typeArguments.any { it.type?.hasErrorDeep(depth + 1) == true })

@@ -67,7 +67,7 @@ yellow for warnings) on the `emit` call itself, with the same message and quick 
 |---|---|
 | `safe-emit-compiler-plugin/` | the FIR plugin: registrar, library model, checker, interprocedural summaries, diagnostics |
 | `safe-emit-gradle-plugin/` | `KotlinCompilerPluginSupportPlugin` that adds the compiler plugin and its options |
-| `safe-emit-tests/testData/` | `unsafe/` (25 failing cases), `safe/` (25 legal cases), `hard/` (13 cases built to find missed bugs) |
+| `safe-emit-tests/testData/` | `unsafe/` (25 failing cases), `safe/` (26 legal cases), `hard/` (13 cases built to find missed bugs) |
 | `safe-emit-tests/` | runners: `verifyDiagnostics`, `verifySeverities`, `scanCorpus` |
 | `runtime-repro/` | compiles the same test files **without** the plugin and runs them, to record the real crash for each case |
 | `baseline/` | a syntactic (lint-style) baseline for comparison |
@@ -78,7 +78,7 @@ yellow for warnings) on the `emit` call itself, with the same message and quick 
 ## Reproduce the results
 
 ```bash
-gradle :safe-emit-tests:verifyDiagnostics                 # 63 cases, expected vs reported diagnostics
+gradle :safe-emit-tests:verifyDiagnostics                 # 64 cases, expected vs reported diagnostics
 gradle :safe-emit-tests:verifyDiagnostics -Pstrict=true   # same cases in strict mode
 gradle :safe-emit-tests:verifySeverities                  # modes, per-rule overrides, @Suppress
 gradle :runtime-repro:run                                 # what each case does at run time without the plugin

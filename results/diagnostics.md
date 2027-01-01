@@ -38,6 +38,7 @@
 | safe/s23_crossinline_library_operator.kt | none | none | PASS |
 | safe/s24_hot_flow_emit_any_context.kt | none | none | PASS |
 | safe/s25_sam_collector_in_launch.kt | none | none | PASS |
+| safe/s26_transformlatest_own_collector.kt | none | none | PASS |
 | unsafe/u01_withcontext_io.kt | FLOW_EMIT_CONTEXT_VIOLATION@12 | FLOW_EMIT_CONTEXT_VIOLATION@12 | PASS |
 | unsafe/u02_emitall_default.kt | FLOW_EMIT_CONTEXT_VIOLATION@12 | FLOW_EMIT_CONTEXT_VIOLATION@12 | PASS |
 | unsafe/u03_context_alias.kt | FLOW_EMIT_CONTEXT_VIOLATION@15 | FLOW_EMIT_CONTEXT_VIOLATION@15 | PASS |
