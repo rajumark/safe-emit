@@ -87,3 +87,7 @@ gradle :safe-emit-compiler-plugin:publishToMavenLocal :safe-emit-gradle-plugin:p
 (cd samples/consumer && gradle compileKotlin)             # fails with two Safe Emit errors, as intended
 gradle :safe-emit-tests:scanCorpus -Pcorpus=/path/to/cloned/repos   # open-source evaluation
 ```
+
+## License
+
+Copyright 2027 Raju Shingadiya. Licensed under the [Apache License, Version 2.0](LICENSE).
