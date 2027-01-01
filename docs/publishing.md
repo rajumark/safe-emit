@@ -65,6 +65,10 @@ Open your profile, then **API Keys**, and add the key and secret as `GRADLE_PUBL
 `GRADLE_PUBLISH_SECRET`. Until both are set, the release skips the Plugin Portal and publishes only to Maven
 Central; the Gradle plugin is still usable from Maven Central with `mavenCentral()` in `pluginManagement`.
 
+To put a version that is already on Maven Central onto the Plugin Portal afterwards, open **Actions > Release >
+Run workflow**, untick **Publish to Maven Central**, keep **Also publish to the Gradle Plugin Portal** ticked, and
+run it on the release tag (for example `v0.1.0`) under **Use workflow from > Tags**.
+
 ## Releasing a version
 
 The version comes from `gradle.properties` (`safeEmitVersion=0.1.0`). On github.com (works on a phone):
