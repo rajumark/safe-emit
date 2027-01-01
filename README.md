@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/banner.png" alt="Kazoo Safe Emit: catch Kotlin Flow crashes at compile time" width="100%"></p>
+
 # Kazoo Safe Emit
 
 Website: [docs/index.html](docs/index.html) · Full documentation: [docs/guide.md](docs/guide.md).
