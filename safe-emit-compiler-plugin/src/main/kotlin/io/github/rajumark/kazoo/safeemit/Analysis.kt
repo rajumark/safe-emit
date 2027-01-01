@@ -326,7 +326,8 @@ class FlowEmissionAnalysis(
                     }
                     val callee = ownerCall.resolvedCallable()
                     if (!reportedException && callee != null && callee.fqKey() in FlowModel.CATCHING_INLINE) {
-                        report1(FlowRule.EXCEPTION_TRANSPARENCY, SafeEmitErrors.EXCEPTION_TRANSPARENCY, source, "runCatching { }", context, reporter)
+                        report1(FlowRule.EXCEPTION_TRANSPARENCY, SafeEmitErrors.EXCEPTION_TRANSPARENCY, source,
+                            "${callee.callableId?.callableName?.asString()} { }", context, reporter)
                         reportedException = true
                     }
                     val effect = classifier.classify(ownerCall, element)

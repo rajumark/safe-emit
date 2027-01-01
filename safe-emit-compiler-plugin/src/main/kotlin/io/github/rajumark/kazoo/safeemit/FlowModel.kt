@@ -59,9 +59,14 @@ object FlowModel {
         "kotlinx.coroutines.yield",
     )
 
-    /** Inline helpers that catch Throwable around their block. */
+    /**
+     * Functions that catch exceptions thrown by their block, including those that come from the collector through
+     * emit(): runCatching catches everything; withTimeoutOrNull catches its own timeout even when it fires while
+     * the collector is running, and the flow then keeps going.
+     */
     val CATCHING_INLINE = setOf(
         "kotlin.runCatching",
+        "kotlinx.coroutines.withTimeoutOrNull",
     )
 
     /**

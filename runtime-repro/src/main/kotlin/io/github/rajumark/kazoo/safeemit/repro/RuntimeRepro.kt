@@ -24,7 +24,7 @@ fun outcome(block: suspend () -> Unit): String = try {
 fun main(args: Array<String>) {
     val testData = File(args[0])
     val reportDir = File(args[1]).apply { mkdirs() }
-    val md = StringBuilder("| case | collect { } | first() | collector throws |\n|---|---|---|---|\n")
+    val md = StringBuilder("| case | collect { } | first() | collector throws | slow collector |\n|---|---|---|---|---|\n")
     val files = testData.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }.toList()
     for (file in files) {
         val kind = file.parentFile.name
@@ -36,9 +36,10 @@ fun main(args: Array<String>) {
         val b = outcome { flow.first() }
         val c = outcome { flow.collect { throw DownstreamException() } }
             .let { if (it == "ok") "SILENT: downstream exception swallowed" else it }
+        val d = outcome { flow.collect { kotlinx.coroutines.delay(200) } }
         val name = "$kind/${file.nameWithoutExtension}"
-        println("$name\n    collect: $a\n    first:   $b\n    throws:  $c")
-        md.append("| $name | $a | $b | $c |\n")
+        println("$name\n    collect: $a\n    first:   $b\n    throws:  $c\n    slow:    $d")
+        md.append("| $name | $a | $b | $c | $d |\n")
     }
     File(reportDir, "runtime-outcomes.md").writeText(md.toString())
     kotlin.system.exitProcess(0)
