@@ -35,6 +35,7 @@ val verifyDiagnostics by tasks.registering(JavaExec::class) {
         (providers.gradleProperty("strict").orNull?.let { listOf("--strict", it) } ?: emptyList())
     environment("SAFE_EMIT_DEBUG_", "1")
     providers.gradleProperty("debug").orNull?.let { environment("SAFE_EMIT_DEBUG", it) }
+    providers.gradleProperty("ablate").orNull?.let { systemProperty("kazoo.safeemit.ablate", it) }
     isIgnoreExitValue = providers.gradleProperty("ignoreFailures").isPresent
 }
 tasks.named("check") { dependsOn(verifyDiagnostics) }
@@ -47,6 +48,7 @@ val scanCorpus by tasks.registering(JavaExec::class) {
     mainClass.set("io.github.rajumark.kazoo.safeemit.tests.CorpusScanKt")
     maxHeapSize = "10g"
     jvmArgs("-Xss8m")
+    providers.gradleProperty("ablate").orNull?.let { systemProperty("kazoo.safeemit.ablate", it) }
     args = listOf(
         "--plugin", pluginJar.get().archiveFile.get().asFile.absolutePath,
         "--classpath", corpusClasspath.asPath,

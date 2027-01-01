@@ -13,6 +13,7 @@
 | hard/h11_lambda_in_field.kt | none | none | PASS |
 | hard/h12_emit_reference.kt | none | none | PASS |
 | hard/h13_narrow_then_broad_catch.kt | FLOW_EMIT_AFTER_CAUGHT_EMISSION@13 | FLOW_EMIT_AFTER_CAUGHT_EMISSION@13 | PASS |
+| hard/h14_recursive_helpers.kt | FLOW_EMIT_CONTEXT_VIOLATION@13 | FLOW_EMIT_CONTEXT_VIOLATION@13 | PASS |
 | safe/s01_withcontext_value_then_emit.kt | none | none | PASS |
 | safe/s02_flowon.kt | none | none | PASS |
 | safe/s03_channelflow_withcontext_send.kt | none | none | PASS |

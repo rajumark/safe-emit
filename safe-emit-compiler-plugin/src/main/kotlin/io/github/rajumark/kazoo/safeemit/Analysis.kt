@@ -51,6 +51,20 @@ internal val DEBUG = System.getenv("SAFE_EMIT_DEBUG") != null
 
 /** Research instrumentation: total time spent in the checker, shared across class loaders via system properties. */
 internal val PROFILE = System.getProperty("kazoo.safeemit.profile") == "true"
+
+/**
+ * Evaluation-only switches (system property `kazoo.safeemit.ablate`, comma-separated) that turn off one part of the
+ * analysis so its contribution can be measured. Not a user option; unset by default.
+ *  - `summaries`: don't look into the bodies of user functions (emits-to-parameter and lambda-use summaries).
+ *  - `lambdas`: no receiver aliases, stored lambdas or local functions that capture a collector.
+ *  - `exceptions`: no try/catch/finally, runCatching or withTimeoutOrNull checks.
+ */
+internal object Ablation {
+    private val parts = (System.getProperty("kazoo.safeemit.ablate") ?: "").split(',').map { it.trim() }.toSet()
+    val noSummaries = "summaries" in parts
+    val noLambdas = "lambdas" in parts
+    val noExceptions = "exceptions" in parts
+}
 internal fun profileCounter(): java.util.concurrent.atomic.AtomicLong =
     System.getProperties().computeIfAbsent("kazoo.safeemit.nanos") { java.util.concurrent.atomic.AtomicLong() } as java.util.concurrent.atomic.AtomicLong
 // ---------------------------------------------------------------------------------------------
@@ -297,7 +311,7 @@ class FlowEmissionAnalysis(
             if (element is FirFunction && element.symbol == emission.collector.owner) {
                 // Receiver aliasing: `collector.run { emit() }`, `with(collector) { ... }`, `runCatching { }` on an
                 // implicit FlowCollector receiver. The lambda's receiver *is* the outer collector, so keep walking.
-                val alias = (element as? FirAnonymousFunction)?.let { aliasOfReceiverLambda(elements, i, it) } ?: break
+                val alias = (element as? FirAnonymousFunction)?.takeIf { !Ablation.noLambdas }?.let { aliasOfReceiverLambda(elements, i, it) } ?: break
                 emission = emission.copy(collector = alias)
             }
             when (element) {
@@ -311,7 +325,7 @@ class FlowEmissionAnalysis(
                             ownerCall.extensionReceiver?.resolvedType?.hasErrorDeep() == true)) return
                     if (ownerCall == null) {
                         // `val push: suspend (Int) -> Unit = { emit(it) }` and later `withContext(IO) { push(1) }`
-                        val stored = storedLambdaEffect(elements, i, element)
+                        val stored = if (Ablation.noLambdas) null else storedLambdaEffect(elements, i, element)
                         if (stored != null) {
                             if (stored.kind != EffectKind.SAME) {
                                 report(reporter, context, source, emission, stored)
@@ -327,7 +341,7 @@ class FlowEmissionAnalysis(
                         return
                     }
                     val callee = ownerCall.resolvedCallable()
-                    if (!reportedException && callee != null && callee.fqKey() in FlowModel.CATCHING_INLINE) {
+                    if (!Ablation.noExceptions && !reportedException && callee != null && callee.fqKey() in FlowModel.CATCHING_INLINE) {
                         report1(FlowRule.EXCEPTION_TRANSPARENCY, SafeEmitErrors.EXCEPTION_TRANSPARENCY, source,
                             "${callee.callableId?.callableName?.asString()} { }", context, reporter)
                         reportedException = true
@@ -340,6 +354,7 @@ class FlowEmissionAnalysis(
                 }
                 is FirFunction, is FirDeclaration -> return // local function or class: the collector escapes
                 is FirTryExpression -> {
+                    if (Ablation.noExceptions) { i--; continue }
                     val next = elements.getOrNull(i + 1)
                     if (!reportedException && next === element.tryBlock) {
                         reportedException = checkTry(element, emission, source, context, reporter)
@@ -488,7 +503,7 @@ class FlowEmissionAnalysis(
             }
             if (!callee.isSuspendFunction()) return null
             // A local suspend function that captures an outer collector and emits to it.
-            if (id.isLocal) {
+            if (id.isLocal && !Ablation.noLambdas) {
                 summaries.capturedEmission(callee)?.let { ref ->
                     return Emission(ref, "${id.callableName.asString()}() (a local function that emits)")
                 }

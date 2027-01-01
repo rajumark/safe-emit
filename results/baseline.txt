@@ -6,6 +6,7 @@ hard/h09_local_suspend_fun.kt: caught=0 false_alarms=0 missed=1
 hard/h10_interface_runner.kt: caught=0 false_alarms=0 missed=1
 hard/h11_lambda_in_field.kt: caught=0 false_alarms=0 missed=1
 hard/h12_emit_reference.kt: caught=0 false_alarms=0 missed=1
+hard/h14_recursive_helpers.kt: caught=0 false_alarms=0 missed=1
 safe/s08_withcontext_empty.kt: caught=0 false_alarms=1 missed=0
 safe/s09_inner_flow_in_withcontext.kt: caught=0 false_alarms=1 missed=0
 safe/s17_catch_and_rethrow.kt: caught=0 false_alarms=1 missed=0
@@ -17,4 +18,4 @@ unsafe/u13_user_wrapper_lambda.kt: caught=0 false_alarms=0 missed=1
 unsafe/u18_runcatching.kt: caught=0 false_alarms=0 missed=1
 unsafe/u21_crossinline_launcher.kt: caught=0 false_alarms=0 missed=1
 unsafe/u25_withtimeoutornull_around_emit.kt: caught=0 false_alarms=0 missed=1
-baseline: caught=23 false_alarms=5 missed=15 precision=82.1% recall=60.5%
+baseline: caught=23 false_alarms=5 missed=16 precision=82.1% recall=59.0%

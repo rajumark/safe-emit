@@ -28,23 +28,39 @@ class InterproceduralSummaries(private val session: FirSession) {
     private val lambdaEffects = ConcurrentHashMap<FirValueParameterSymbol, Effect>()
     private val inProgress: MutableSet<Any> = ConcurrentHashMap.newKeySet()
 
+    /**
+     * Counts how often a query ran into a summary that is still being computed (a recursive call chain). A result
+     * computed while such an optimistic answer was used may be too small, so it is only cached when it was computed
+     * without one, or when it is the outermost query of the cycle (whose answer is the least fixed point).
+     */
+    private val recursionHits = ThreadLocal.withInitial { 0 }
+    private fun <T> computeSummary(key: Any, cache: MutableMap<in Any, T>, optimistic: T, compute: () -> T): T {
+        if (!inProgress.add(key)) { recursionHits.set(recursionHits.get() + 1); return optimistic }
+        val before = recursionHits.get()
+        val result = try { compute() } finally { inProgress.remove(key) }
+        if (recursionHits.get() == before || inProgress.isEmpty()) cache[key] = result
+        return result
+    }
+
     fun mayEmitToReceiver(function: FirFunctionSymbol<*>): Boolean {
         receiverEmits[function]?.let { return it }
         val body = function.sourceFunction()
             ?: return true // library suspend extension on FlowCollector: assume it emits (conservative)
-        if (!inProgress.add(function)) return false // recursion: no new information
-        val result = try { bodyEmitsTo(body, CollectorRef.Receiver(function)) } finally { inProgress.remove(function) }
-        receiverEmits[function] = result
-        return result
+        if (Ablation.noSummaries) return false
+        @Suppress("UNCHECKED_CAST")
+        return computeSummary(function, receiverEmits as MutableMap<in Any, Boolean>, false) {
+            bodyEmitsTo(body, CollectorRef.Receiver(function))
+        }
     }
 
     fun mayEmitToParameter(function: FirFunctionSymbol<*>, parameter: FirValueParameterSymbol): Boolean {
         parameterEmits[parameter]?.let { return it }
         val body = function.sourceFunction() ?: return true
-        if (!inProgress.add(parameter)) return false
-        val result = try { bodyEmitsTo(body, CollectorRef.Parameter(parameter)) } finally { inProgress.remove(parameter) }
-        parameterEmits[parameter] = result
-        return result
+        if (Ablation.noSummaries) return false
+        @Suppress("UNCHECKED_CAST")
+        return computeSummary(parameter, parameterEmits as MutableMap<in Any, Boolean>, false) {
+            bodyEmitsTo(body, CollectorRef.Parameter(parameter))
+        }
     }
 
     private val captured = ConcurrentHashMap<FirFunctionSymbol<*>, java.util.Optional<CollectorRef>>()
@@ -94,12 +110,15 @@ class InterproceduralSummaries(private val session: FirSession) {
     fun lambdaEffect(function: FirFunctionSymbol<*>, parameter: FirValueParameterSymbol, classifier: LambdaClassifier): Effect? {
         lambdaEffects[parameter]?.let { return it }
         val body = function.sourceFunction()?.body ?: return null
-        if (!inProgress.add(parameter)) return Effect.SAME
+        if (Ablation.noSummaries) return null
+        if (!inProgress.add(parameter)) { recursionHits.set(recursionHits.get() + 1); return Effect.SAME }
+        val before = recursionHits.get()
         try {
             val visitor = LambdaUseVisitor(parameter, classifier)
             body.accept(visitor)
             val result = if (visitor.escapes) null else visitor.worst
-            if (result != null) lambdaEffects[parameter] = result
+            // Cache only answers that didn't rely on an optimistic SAME for a summary still in progress.
+            if (result != null && (recursionHits.get() == before || inProgress.size == 1)) lambdaEffects[parameter] = result
             return result
         } finally {
             inProgress.remove(parameter)
