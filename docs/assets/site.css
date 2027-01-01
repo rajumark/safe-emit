@@ -169,20 +169,70 @@ footer .row { display: flex; justify-content: space-between; flex-wrap: wrap; ga
 .content { min-width: 0; }
 .content .page-art { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 0 6px -10px; opacity: 0.95; }
 .content h1 { font-size: 40px; margin: 6px 0 22px; padding-bottom: 12px; background: url("art/underline.svg") no-repeat left bottom / 220px 12px; }
-.content h2 { font-size: 26px; margin: 38px 0 14px; }
+.content h2 { font-size: 26px; margin: 38px 0 14px; overflow-wrap: anywhere; }
 .content h3 { margin: 28px 0 10px; }
 .content p, .content li { color: var(--ink-2); }
 .content blockquote { margin: 0 0 20px; padding: 12px 18px; border-left: 4px solid var(--blue); background: rgba(207, 226, 238, 0.5); border-radius: 0 12px 14px 0; }
 .content hr { border: 0; height: 30px; background: url("art/divider.svg") no-repeat center / contain; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; }
 
+/* grid children must be allowed to shrink, or long code lines widen the page */
+.compare > *, .split > *, .install > *, .cards > *, .stats > *, .docs > *, .docs-layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+pre code { overflow-wrap: normal; }
+body { overflow-x: hidden; }
+.mobile-menu { display: none; }
+
 @media (max-width: 880px) {
-  .compare, .split, .split.flip, .install, .docs-layout { grid-template-columns: 1fr; }
-  .cards, .docs { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: 1fr 1fr; }
-  .nav ul { gap: 16px; font-size: 14px; }
+  .compare, .split, .split.flip, .install, .docs-layout { grid-template-columns: 1fr; gap: 26px; }
+  .cards, .docs { grid-template-columns: 1fr; gap: 24px; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .split .art { max-width: 280px; }
+  .split.flip .art { order: -1; }
+  .docs-layout { padding-top: 8px; }
+  .sidebar { display: none; }
+  .mobile-menu { display: block; margin: 6px 0 4px; padding: 0; }
+  .mobile-menu summary { cursor: pointer; list-style: none; padding: 12px 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .mobile-menu summary::-webkit-details-marker { display: none; }
+  .mobile-menu summary::after { content: "☰"; font-size: 18px; color: var(--ink-2); }
+  .mobile-menu[open] summary::after { content: "✕"; }
+  .mobile-menu ul { list-style: none; margin: 0; padding: 0 10px 12px; }
+  .mobile-menu li a { display: block; padding: 9px 10px; color: var(--ink-2); font-weight: 600; border-radius: var(--sketch-2); }
+  .mobile-menu li a.current { background: url("art/wash-blue.svg") no-repeat center / 100% 100%; color: var(--ink); }
+}
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .nav { padding: 14px 0 6px; }
+  .brand { font-size: 18px; }
+  .brand img { width: 24px; height: 24px; }
+  .nav ul { gap: 14px; font-size: 14px; }
   .nav ul li.hide-sm { display: none; }
-  .sidebar { position: static; }
-  .sidebar .side-art { display: none; }
-  .split .art { max-width: 300px; }
+  section { padding: 26px 0; }
+  h2 { font-size: 24px; }
+  .lead { font-size: 15.5px; margin-bottom: 20px; }
+  .hero-text { padding-top: 10px; }
+  .hero-text h1 { font-size: 28px; }
+  .hero-text p { font-size: 16.5px; }
+  .hero-text .buttons { flex-direction: column; align-items: stretch; gap: 12px; }
+  .btn { text-align: center; }
+  .box { padding: 16px; box-shadow: 4px 5px 0 var(--pale); }
+  .box.green { box-shadow: 4px 5px 0 var(--green); }
+  .box.coral { box-shadow: 4px 5px 0 var(--coral); }
+  .box.yellow { box-shadow: 4px 5px 0 var(--yellow); }
+  pre { font-size: 12.5px; padding: 12px 14px; }
+  .panel h3 { flex-wrap: wrap; font-size: 16px; }
+  .note { font-size: 20px; }
+  .card img { height: 110px; }
+  .stat .num { font-size: 30px; }
+  .stat .lbl { font-size: 13.5px; }
+  table { display: block; overflow-x: auto; font-size: 14px; }
+  th, td { padding: 8px 10px; white-space: nowrap; }
+  td { white-space: normal; min-width: 90px; }
+  .content h1 { font-size: 30px; background-size: 160px 10px; }
+  .content h2 { font-size: 22px; }
+  .content .page-art { margin-left: 0; }
+  .pager { flex-direction: column; }
+  footer .row { flex-direction: column; }
 }

@@ -24,6 +24,16 @@
     </ul>
   </nav>
 
+  <details class="mobile-menu box alt">
+    <summary>Docs: {{ page.title }}</summary>
+    <ul>
+      {%- for item in pages_nav -%}
+      {%- assign parts = item | split: "|" %}
+      <li><a href="{{ parts[0] }}.html"{% if parts[0] == here %} class="current"{% endif %}>{{ parts[1] }}</a></li>
+      {%- endfor %}
+    </ul>
+  </details>
+
   <div class="docs-layout">
     <aside class="sidebar box alt">
       <h4>Documentation</h4>
