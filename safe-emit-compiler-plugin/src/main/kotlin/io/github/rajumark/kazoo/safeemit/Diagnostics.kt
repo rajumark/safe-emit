@@ -63,7 +63,7 @@ private const val TRANSPARENCY_TEXT =
     "Flow exception transparency: emit() is wrapped in {0}, which also catches exceptions thrown by downstream collectors " +
         "(including cancellation and take()/first() aborts). Rethrow them, or use the catch operator."
 private const val UNRESOLVED_TEXT =
-    "{0} runs inside a non-inline lambda passed to ''{1}''; Kazoo Safe Emit cannot prove it runs in the collector''s context."
+    "{0} runs inside a non-inline lambda passed to ''{1}''; Safe Emit cannot prove it runs in the collector''s context."
 
 object SafeEmitRenderers : BaseDiagnosticRendererFactory() {
     override val MAP by KtDiagnosticFactoryToRendererMap("KazooSafeEmit") { map ->

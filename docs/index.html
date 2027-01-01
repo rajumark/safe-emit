@@ -20,8 +20,9 @@
   <nav class="nav">
     <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="">Safe Emit <span class="pill">Kazoo</span></a>
     <ul>
-      <li class="hide-sm"><a href="#example">Example</a></li>
+      <li class="hide-sm"><a href="#problem">Why</a></li>
       <li class="hide-sm"><a href="#rules">Rules</a></li>
+      <li class="hide-sm"><a href="#evidence">Evidence</a></li>
       <li><a href="#install">Install</a></li>
       <li><a href="guide.html">Docs</a></li>
       <li><a href="https://github.com/rajumark/safe-emit">GitHub</a></li>
@@ -31,70 +32,210 @@
   <header class="hero">
     <picture><source media="(max-width: 700px)" srcset="assets/banner-mobile.png" width="1000" height="720"><img class="banner" src="assets/banner.png" alt="Safe Emit by Kazoo: catch Kotlin Flow crashes at compile time" width="1600" height="520"></picture>
     <div class="hero-text">
-      <h1>Kotlin Flow crashes, caught at compile time</h1>
-      <p>Safe Emit is a K2 compiler plugin. It finds Flow code that compiles fine but throws
-        <code>IllegalStateException</code> at run time, and reports it while you build or as you type.</p>
+      <h1>Catch Flow contract violations before runtime</h1>
+      <p>Safe Emit is a Kotlin K2 compiler plugin. Kotlin Flow checks its contracts only while your app runs; Safe Emit
+        reports supported violations while you compile, and in the editor as you type.</p>
       <div class="buttons">
         <a class="btn primary" href="getting-started.html">Get started</a>
-        <a class="btn" href="rules.html">See the rules</a>
+        <a class="btn" href="#evidence">See the evidence</a>
         <a class="btn" href="https://github.com/rajumark/safe-emit">View on GitHub</a>
       </div>
     </div>
   </header>
 
-  <div class="divider"></div>
+  <div class="video-slot" id="video" hidden></div>
 
-  <section id="example">
-    <h2>The bug it stops</h2>
-    <p class="lead">Emitting from inside <code>withContext</code> looks harmless and compiles. It crashes the first time the flow is collected.</p>
-    <div class="compare">
-      <div class="panel box coral">
-        <h3><span class="tag bad">crashes</span> emit inside withContext</h3>
+  <section id="problem">
+    <h2>Runtime bugs are real. Why wait until runtime?</h2>
+    <p class="lead">Kotlin Flow has two contracts that the compiler does not check. The library checks them only while the app runs, so a mistake compiles, passes review, and fails later.</p>
+    <div class="contracts">
+      <div class="box">
+        <h3>Context preservation</h3>
+        <p>A <code>flow { }</code> must emit in the coroutine that collects it. Emitting inside <code>withContext</code>, or from a coroutine started with <code>launch</code>, throws <code>IllegalStateException</code>.</p>
+      </div>
+      <div class="box green alt">
+        <h3>Exception transparency</h3>
+        <p>A flow must not catch an exception thrown by its collector and keep emitting. Doing it throws <code>IllegalStateException</code>, or silently swallows the collector's failure.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:24px">These failures usually show up on a rare path: a failed request whose <code>catch</code> emits an error state, a screen that closes mid-stream, or a caller that uses <code>first()</code>. Safe Emit checks the patterns it supports while you compile.</p>
+    <div class="facts">
+      <div class="fact"><b>9 of 9</b><span>real bug fixes from public repositories, each reproduced at run time, were flagged in the code before the fix</span></div>
+      <div class="fact"><b>51</b><span>public reports and fix pull requests about these errors, classified by cause. The largest group, 25, is exception transparency.</span></div>
+      <div class="fact"><b>35 of 38</b><span>violations found in the 64-program test suite, with no false alarm. The 3 misses are documented.</span></div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <h2>Runtime versus compile time</h2>
+    <div class="flowcmp">
+      <div class="box coral">
+        <div class="cmp-title bad">Without Safe Emit</div>
+        <ol class="steps">
+          <li>You write Flow code.</li>
+          <li>The Kotlin compiler accepts it.</li>
+          <li>The app runs.</li>
+          <li>Flow detects the contract violation at run time.</li>
+          <li>The app may crash, or the collector's failure may disappear.</li>
+        </ol>
+      </div>
+      <div class="box green alt">
+        <div class="cmp-title good">With Safe Emit</div>
+        <ol class="steps">
+          <li>You write Flow code.</li>
+          <li>Safe Emit analyses the supported patterns during compilation.</li>
+          <li>A violation becomes a compiler error or warning, in the build and in the editor.</li>
+          <li>You fix it before the code ever runs.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="box yellow limits">
+      <h3>What Safe Emit can't see</h3>
+      <p>It follows emissions through your own functions, lambdas, parameters, local functions and aliases. It does not follow a lambda run through an interface method or stored in an object field, a bound reference such as <code>this::emit</code>, or code that didn't fully compile. Where it can't prove anything it stays silent rather than guess; strict mode warns about lambdas passed to functions it doesn't know. <a href="limitations.html">All known limits</a>.</p>
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2>Every rule, with the failure it prevents</h2>
+    <p class="lead">These are the five rules Safe Emit implements. Each message below is the plugin's real output for the code shown; each run-time error was recorded by running the same code without the plugin.</p>
+
+    <details class="rule box" open>
+      <summary><span class="rule-id">FLOW_EMIT_CONTEXT_VIOLATION</span><span class="sev e">error</span><span class="rule-sum">emit inside a block that changes the coroutine context</span></summary>
+      <div class="rule-grid">
+        <div>
+          <div class="lbl">Contract</div>
+          <p>Context preservation: a flow emits in the context it is collected in.</p>
+          <div class="lbl">Unsafe</div>
 <pre><code><span class="k">fun</span> <span class="f">users</span>(): Flow&lt;User&gt; = <span class="f">flow</span> {
     <span class="f">withContext</span>(Dispatchers.IO) {
         <span class="err"><span class="f">emit</span></span>(<span class="f">loadUser</span>())
     }
 }</code></pre>
-        <div class="diag"><strong>error: FLOW_EMIT_CONTEXT_VIOLATION</strong><br>Flow context preservation is violated: emit(loadUser()) runs inside 'withContext', which changes the coroutine context. Move the emission out of the block, or use flowOn() to change the upstream context.</div>
-        <div class="note red">without the plugin: "Flow invariant is violated" at run time</div>
-      </div>
-      <div class="panel box green alt">
-        <h3><span class="tag good">safe</span> move the work, not the emit</h3>
+          <div class="lbl">Fix</div>
 <pre><code><span class="k">fun</span> <span class="f">users</span>(): Flow&lt;User&gt; = <span class="f">flow</span> {
     <span class="f">emit</span>(<span class="f">loadUser</span>())
-}.<span class="f">flowOn</span>(Dispatchers.IO)
+}.<span class="f">flowOn</span>(Dispatchers.IO)</code></pre>
+        </div>
+        <div>
+          <div class="lbl">At run time, without Safe Emit</div>
+          <div class="runtime-box">IllegalStateException: Flow invariant is violated: Flow was collected in [...], but emission happened in [...]. Please refer to 'flow' documentation or use 'flowOn' instead</div>
+          <div class="lbl">Safe Emit, at compile time</div>
+          <div class="diag"><strong>error: FLOW_EMIT_CONTEXT_VIOLATION</strong><br>Flow context preservation is violated: emit() runs inside 'withContext(Dispatchers.IO)', which changes the coroutine context. At run time this throws IllegalStateException("Flow invariant is violated"). Move the emission out of the block, or use flowOn() to change the upstream context.</div>
+        </div>
+      </div>
+    </details>
 
-<span class="c">// or: compute in withContext, emit outside</span>
-<span class="k">val</span> user = <span class="f">withContext</span>(Dispatchers.IO) { <span class="f">loadUser</span>() }
-<span class="f">emit</span>(user)</code></pre>
-        <div class="note">no diagnostic: computing a value in withContext and emitting it afterwards is fine</div>
+    <details class="rule box yellow alt">
+      <summary><span class="rule-id">FLOW_EMIT_FROM_OTHER_COROUTINE</span><span class="sev e">error</span><span class="rule-sum">emit from launch, async, collectLatest and similar</span></summary>
+      <div class="rule-grid">
+        <div>
+          <div class="lbl">Contract</div>
+          <p>Context preservation: <code>flow { }</code> is sequential, so only the collecting coroutine may emit.</p>
+          <div class="lbl">Unsafe</div>
+<pre><code><span class="k">fun</span> <span class="f">ticks</span>(): Flow&lt;Int&gt; = <span class="f">flow</span> {
+    <span class="f">coroutineScope</span> {
+        <span class="f">launch</span> { <span class="err"><span class="f">emit</span></span>(<span class="s">1</span>) }
+    }
+}</code></pre>
+          <div class="lbl">Fix</div>
+<pre><code><span class="k">fun</span> <span class="f">ticks</span>(): Flow&lt;Int&gt; = <span class="f">channelFlow</span> {
+    <span class="f">launch</span> { <span class="f">send</span>(<span class="s">1</span>) }
+}</code></pre>
+        </div>
+        <div>
+          <div class="lbl">At run time, without Safe Emit</div>
+          <div class="runtime-box">IllegalStateException: Flow invariant is violated: Emission from another coroutine is detected. ... FlowCollector is not thread-safe and concurrent emissions are prohibited.</div>
+          <div class="lbl">Safe Emit, at compile time</div>
+          <div class="diag"><strong>error: FLOW_EMIT_FROM_OTHER_COROUTINE</strong><br>Flow context preservation is violated: emit() runs in a coroutine started by 'launch', not in the collector's coroutine. At run time this throws IllegalStateException("Emission from another coroutine is detected"). Use channelFlow with send() for concurrent emissions, or transformLatest instead of collectLatest.</div>
+        </div>
       </div>
-    </div>
-  </section>
+    </details>
 
-  <section id="rules">
-    <h2>What it checks</h2>
-    <p class="lead">Kotlin Flow has rules the compiler doesn't enforce. Breaking one throws at run time, often only on a rare path such as a failed request or a <code>first()</code> call.</p>
-    <div class="cards">
-      <div class="card box">
-        <img src="assets/art/rule-context.svg" alt="A value leaves the stream and lands inside another dispatcher's box">
-        <h3>Context preservation</h3>
-        <p>A flow emits in the coroutine context it is collected in. Emitting inside <code>withContext</code> or <code>Dispatchers.IO { }</code> breaks this.</p>
-        <div class="rule">FLOW_EMIT_CONTEXT_VIOLATION</div>
+    <details class="rule box coral">
+      <summary><span class="rule-id">FLOW_EMIT_AFTER_CAUGHT_EMISSION</span><span class="sev e">error</span><span class="rule-sum">a broad catch or a finally emits again after a failed emit</span></summary>
+      <div class="rule-grid">
+        <div>
+          <div class="lbl">Contract</div>
+          <p>Exception transparency: after <code>emit</code> throws, the flow must not emit again.</p>
+          <div class="lbl">Unsafe</div>
+<pre><code><span class="k">fun</span> <span class="f">load</span>(): Flow&lt;Result&gt; = <span class="f">flow</span> {
+    <span class="k">try</span> {
+        <span class="err"><span class="f">emit</span></span>(Result.Loading)
+        <span class="err"><span class="f">emit</span></span>(Result.<span class="f">Success</span>(<span class="f">fetch</span>()))
+    } <span class="k">catch</span> (e: Exception) {
+        <span class="f">emit</span>(Result.<span class="f">Error</span>(e))
+    }
+}</code></pre>
+          <div class="lbl">Fix</div>
+<pre><code><span class="k">fun</span> <span class="f">load</span>(): Flow&lt;Result&gt; = <span class="f">flow</span> {
+    <span class="f">emit</span>(Result.Loading)
+    <span class="f">emit</span>(Result.<span class="f">Success</span>(<span class="f">fetch</span>()))
+}.<span class="f">catch</span> { e -&gt; <span class="f">emit</span>(Result.<span class="f">Error</span>(e)) }</code></pre>
+        </div>
+        <div>
+          <div class="lbl">At run time, without Safe Emit</div>
+          <div class="runtime-box">IllegalStateException: Flow exception transparency is violated: Previous 'emit' call has thrown exception ..., but then emission attempt of value ... has been detected. Emissions from 'catch' blocks are prohibited in order to avoid unspecified behaviour, 'Flow.catch' operator can be used instead.</div>
+          <p class="small">Triggered by <code>first()</code>, a cancelled collector, or a collector that throws.</p>
+          <div class="lbl">Safe Emit, at compile time</div>
+          <div class="diag"><strong>error: FLOW_EMIT_AFTER_CAUGHT_EMISSION</strong><br>Flow exception transparency is violated: the 'catch (Exception)' clause of this try emits again. If a downstream collector throws, the later emission throws IllegalStateException("Flow exception transparency is violated"). Use the catch operator instead.</div>
+        </div>
       </div>
-      <div class="card box yellow alt">
-        <img src="assets/art/rule-coroutine.svg" alt="A side branch leaves the stream, carrying a value">
-        <h3>Emit from another coroutine</h3>
-        <p>Emitting from <code>launch</code>, <code>async</code>, <code>runBlocking</code> or <code>collectLatest</code> inside <code>flow { }</code>. Use <code>channelFlow</code> for that.</p>
-        <div class="rule">FLOW_EMIT_FROM_OTHER_COROUTINE</div>
+    </details>
+
+    <details class="rule box green alt">
+      <summary><span class="rule-id">FLOW_EXCEPTION_TRANSPARENCY</span><span class="sev w">warning</span><span class="rule-sum">emit wrapped in a catch that swallows, runCatching, or withTimeoutOrNull</span></summary>
+      <div class="rule-grid">
+        <div>
+          <div class="lbl">Contract</div>
+          <p>Exception transparency: the collector's exceptions, cancellation and early stops must pass through the flow.</p>
+          <div class="lbl">Unsafe</div>
+<pre><code><span class="k">fun</span> <span class="f">values</span>(): Flow&lt;String&gt; = <span class="f">flow</span> {
+    <span class="k">try</span> {
+        <span class="err"><span class="f">emit</span></span>(<span class="f">fetch</span>())
+    } <span class="k">catch</span> (e: Throwable) {
+        <span class="f">println</span>(e)
+    }
+}</code></pre>
+          <div class="lbl">Fix</div>
+<pre><code><span class="k">fun</span> <span class="f">values</span>(): Flow&lt;String&gt; = <span class="f">flow</span> {
+    <span class="k">val</span> value = <span class="k">try</span> { <span class="f">fetch</span>() } <span class="k">catch</span> (e: IOException) { <span class="k">return</span>@flow }
+    <span class="f">emit</span>(value)
+}</code></pre>
+        </div>
+        <div>
+          <div class="lbl">At run time, without Safe Emit</div>
+          <div class="runtime-box">No exception reaches the caller: a collector's failure is swallowed silently. With runCatching or withTimeoutOrNull around emit, the next emission throws "Flow exception transparency is violated".</div>
+          <div class="lbl">Safe Emit, at compile time</div>
+          <div class="diag warn"><strong>warning: FLOW_EXCEPTION_TRANSPARENCY</strong><br>Flow exception transparency: emit() is wrapped in try { } catch (Throwable), which also catches exceptions thrown by downstream collectors (including cancellation and take()/first() aborts). Rethrow them, or use the catch operator.</div>
+          <p class="small">An error in strict mode.</p>
+        </div>
       </div>
-      <div class="card box green">
-        <img src="assets/art/rule-transparency.svg" alt="A catch block wraps a value and swallows an exception">
-        <h3>Exception transparency</h3>
-        <p>A flow must not catch what its collector throws and keep emitting. Wrapping <code>emit</code> in <code>try/catch</code> or <code>runCatching</code> breaks this.</p>
-        <div class="rule">FLOW_EMIT_AFTER_CAUGHT_EMISSION<br>FLOW_EXCEPTION_TRANSPARENCY</div>
+    </details>
+
+    <details class="rule box">
+      <summary><span class="rule-id">FLOW_EMIT_IN_UNRESOLVED_LAMBDA</span><span class="sev o">strict only</span><span class="rule-sum">emit in a lambda passed to a function Safe Emit can't see into</span></summary>
+      <div class="rule-grid">
+        <div>
+          <div class="lbl">Contract</div>
+          <p>Either one, depending on where the unknown function runs the lambda.</p>
+          <div class="lbl">Reported in strict mode</div>
+<pre><code><span class="k">interface</span> Scheduler { <span class="k">fun</span> <span class="f">runLater</span>(block: <span class="k">suspend</span> () -&gt; Unit) }
+
+<span class="k">fun</span> <span class="f">later</span>(scheduler: Scheduler): Flow&lt;Int&gt; = <span class="f">flow</span> {
+    scheduler.<span class="f">runLater</span> { <span class="err"><span class="f">emit</span></span>(<span class="s">1</span>) }
+}</code></pre>
+          <div class="lbl">Fix</div>
+          <p>Use <code>channelFlow</code>, or tell Safe Emit how the function behaves with the <code>contextSwitching</code>, <code>newCoroutine</code> or <code>sameCoroutine</code> settings.</p>
+        </div>
+        <div>
+          <div class="lbl">At run time, without Safe Emit</div>
+          <div class="runtime-box">Depends on the function: if it runs the lambda on another coroutine or dispatcher, emit throws "Flow invariant is violated".</div>
+          <div class="lbl">Safe Emit, at compile time (strict mode)</div>
+          <div class="diag warn"><strong>warning: FLOW_EMIT_IN_UNRESOLVED_LAMBDA</strong><br>emit() runs inside a non-inline lambda passed to 'runLater'; Safe Emit cannot prove it runs in the collector's context.</div>
+        </div>
       </div>
-    </div>
+    </details>
+    <p class="lead" style="margin-top:18px">Never reported: <code>MutableSharedFlow</code> and <code>MutableStateFlow</code> emissions, <code>flowOn</code>, <code>channelFlow</code>/<code>callbackFlow</code> with <code>send</code>, a value computed in <code>withContext</code> and emitted outside it, and the <code>catch</code> operator. <a href="rules.html">Full rule reference</a>.</p>
   </section>
 
   <section>
@@ -115,14 +256,196 @@
     </div>
   </section>
 
+  <section id="evidence">
+    <h2>Real-world evidence</h2>
+    <p class="lead">Nine public bug-fix pull requests. For each one we took the changed flows from before and after the fix, ran them without Safe Emit to reproduce the failure, and compiled them with Safe Emit. It reported all nine before the fix. The results after the fix are shown as they came out, including one false alarm.</p>
+    <div class="evidence">
+      <article class="ev box yellow">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Emission from another coroutine</span></div>
+        <h3><a href="https://github.com/C2CWL/CLmA/pull/73" target="_blank" rel="noopener noreferrer">C2CWL/CLmA #73</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow exception transparency is violated (caused by: Emission from another coroutine is detected)</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>fun stream(onUpdate: suspend (String) -&gt; Unit) = coroutineScope {
+    launch { source.collect { onUpdate(it) } }
+}
+fun generate(): Flow&lt;String&gt; = flow {
+    stream { emit(it) }   // runs inside launch
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">FLOW_EMIT_FROM_OTHER_COROUTINE at the crashing emit, found through the helper function, plus three more genuine reports</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">No reports after the switch to channelFlow.</p>
+      </article>
+      <article class="ev box yellow">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Emission from another coroutine</span></div>
+        <h3><a href="https://github.com/adinunzio10/rd-watch/pull/45" target="_blank" rel="noopener noreferrer">adinunzio10/rd-watch #45</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow invariant is violated: Emission from another coroutine is detected</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>fun search(): Flow&lt;Item&gt; = flow {
+    scope.launch {
+        scrapers.forEach { launch { emit(it.search()) } }
+    }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">4 × FLOW_EMIT_FROM_OTHER_COROUTINE</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">Those 4 are gone. 6 reports remain in a function the fix did not touch; each was confirmed at run time as a real violation.</p>
+      </article>
+      <article class="ev box green">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Exception transparency</span></div>
+        <h3><a href="https://github.com/HenTovar/SportPro/pull/43" target="_blank" rel="noopener noreferrer">HenTovar/SportPro #43</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow exception transparency is violated (on first())</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>fun teams(): Flow&lt;Result&gt; = flow {
+    try {
+        emit(Result.Loading)
+        emit(Result.Success(api.teams()))
+    } catch (e: Exception) {
+        emit(Result.Error(e))
+    }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">7 × FLOW_EMIT_AFTER_CAUGHT_EMISSION in 3 flows</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">One flow is clean. 4 reports remain in two flows that only added a CancellationException rethrow; a throwing collector still crashes them at run time.</p>
+      </article>
+      <article class="ev box green">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Exception transparency</span></div>
+        <h3><a href="https://github.com/larrybwosi/workspace/pull/454" target="_blank" rel="noopener noreferrer">larrybwosi/workspace #454</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow exception transparency is violated</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>flow {
+    try { emit(Loading); emit(Success(load())) }
+    catch (e: Exception) { emit(Error(e)) }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">6 × FLOW_EMIT_AFTER_CAUGHT_EMISSION</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">No reports after the fix.</p>
+      </article>
+      <article class="ev box green">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Exception transparency</span></div>
+        <h3><a href="https://github.com/leorod/vidrierapp/pull/22" target="_blank" rel="noopener noreferrer">leorod/vidrierapp #22</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow exception transparency is violated</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>flow {
+    try { emit(api.shops()) }
+    catch (e: Exception) { emit(emptyList()) }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">1 × FLOW_EMIT_AFTER_CAUGHT_EMISSION</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">No reports after the fix.</p>
+      </article>
+      <article class="ev box green">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Exception transparency</span></div>
+        <h3><a href="https://github.com/theabhishekchandra/ZeroDroid/pull/37" target="_blank" rel="noopener noreferrer">theabhishekchandra/ZeroDroid #37</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow exception transparency is violated (on first())</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>flow {
+    try { while (true) { emit(scan()); delay(1000) } }
+    catch (e: SecurityException) { emit(Denied) }
+    catch (e: Exception) { emit(Failed) }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">2 × FLOW_EMIT_AFTER_CAUGHT_EMISSION</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">1 report remains in code the fix left; a throwing collector still crashes it at run time.</p>
+      </article>
+      <article class="ev box green">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Exception transparency</span></div>
+        <h3><a href="https://github.com/Cuering/LanXin-Android/pull/74" target="_blank" rel="noopener noreferrer">Cuering/LanXin-Android #74</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow exception transparency is violated</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>flow {
+    try { download { progress -&gt; emit(progress) }; emit(Done) }
+    catch (e: Throwable) { emit(Failed(e)) }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">2 × FLOW_EMIT_AFTER_CAUGHT_EMISSION</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">No reports in default mode, but the crash still happens after the fix. Strict mode points at the remaining emits. <b>The fix was incomplete.</b></p>
+      </article>
+      <article class="ev box green">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Exception transparency</span></div>
+        <h3><a href="https://github.com/ProdigyV21/ARVIO/pull/667" target="_blank" rel="noopener noreferrer">ProdigyV21/ARVIO #667</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">IllegalStateException: Flow exception transparency is violated (slow collector past the timeout)</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>flow {
+    withTimeoutOrNull(30_000) {
+        sources.forEach { emit(it.load()) }
+    }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">1 × FLOW_EXCEPTION_TRANSPARENCY (warning; error in strict mode)</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">No reports after the switch to channelFlow.</p>
+      </article>
+      <article class="ev box green">
+        <div class="ev-head"><span class="badge verified">Verified reproduction</span><span class="ev-cat">Exception transparency</span></div>
+        <h3><a href="https://github.com/eigger/hassble-android/pull/77" target="_blank" rel="noopener noreferrer">eigger/hassble-android #77</a></h3>
+        <div class="lbl">Run-time failure before the fix</div>
+        <p class="runtime-box small">The collector&#x27;s exception is swallowed; every later emit fails with &#x27;Flow exception transparency is violated&#x27;, also swallowed, so the stream stalls</p>
+        <details class="pattern"><summary>Minimal pattern (simplified)</summary>
+<pre><code>flow {
+    while (true) {
+        try { device.readings().collect { emit(it) } }
+        catch (e: Exception) { delay(1000) }   // retry
+    }
+}</code></pre></details>
+        <div class="lbl">Safe Emit before the fix</div>
+        <p class="small">3 × FLOW_EXCEPTION_TRANSPARENCY (warnings)</p>
+        <div class="lbl">After the fix</div>
+        <p class="small">The same 3 warnings remain after a correct fix. They are false alarms: the fix rethrows from a helper, which Safe Emit doesn&#x27;t model. <b>Counted as false alarms.</b></p>
+      </article>
+    </div>
+
+    <div class="box alt leads">
+      <h3>Research leads</h3>
+      <p class="small">Search links for finding more reports. They are <b>not</b> individually verified crash reports; results include questions, duplicates and unrelated issues. Our own classification of 66 such results (51 about Flow) is in <a href="https://github.com/rajumark/safe-emit/blob/main/mining/classification.tsv" target="_blank" rel="noopener noreferrer">mining/classification.tsv</a>.</p>
+      <ul class="lead-list">
+          <li><span class="badge lead-b">Research lead</span> <span class="src">GitHub issues</span> <a href="https://github.com/search?q=%22Flow+invariant+is+violated%22&type=issues" target="_blank" rel="noopener noreferrer">&quot;Flow invariant is violated&quot;</a></li>
+          <li><span class="badge lead-b">Research lead</span> <span class="src">GitHub issues</span> <a href="https://github.com/search?q=%22Emission+from+another+coroutine%22&type=issues" target="_blank" rel="noopener noreferrer">&quot;Emission from another coroutine&quot;</a></li>
+          <li><span class="badge lead-b">Research lead</span> <span class="src">GitHub issues</span> <a href="https://github.com/search?q=%22Flow+exception+transparency+is+violated%22&type=issues" target="_blank" rel="noopener noreferrer">&quot;Flow exception transparency is violated&quot;</a></li>
+          <li><span class="badge lead-b">Research lead</span> <span class="src">GitHub issues</span> <a href="https://github.com/search?q=%22IllegalStateException%22+%22Flow%22&type=issues" target="_blank" rel="noopener noreferrer">&quot;IllegalStateException&quot; &quot;Flow&quot;</a></li>
+          <li><span class="badge lead-b">Research lead</span> <span class="src">Stack Overflow</span> <a href="https://stackoverflow.com/search?q=%22Flow+invariant+is+violated%22" target="_blank" rel="noopener noreferrer">&quot;Flow invariant is violated&quot;</a></li>
+          <li><span class="badge lead-b">Research lead</span> <span class="src">Stack Overflow</span> <a href="https://stackoverflow.com/search?q=Kotlin+Flow+exception+transparency" target="_blank" rel="noopener noreferrer">Kotlin Flow exception transparency</a></li>
+          <li><span class="badge lead-b">Research lead</span> <span class="src">Kotlin source</span> <a href="https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/common/src/flow/internal/SafeCollector.kt" target="_blank" rel="noopener noreferrer">SafeCollector.kt, where the checks live</a></li>
+      </ul>
+      <p class="small labels"><span class="badge verified">Verified reproduction</span> the failure was reproduced by running the code. <span class="badge lead-b">Research lead</span> a search result or source to look at, not checked one by one.</p>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>How we validate runtime contract violations</h2>
+    <ol class="method">
+      <li><b>Collect real developer reports.</b> GitHub issues and pull requests that mention the library's three error messages.</li>
+      <li><b>Verify the reported exception.</b> Keep only reports where the failure is one of Flow's contract checks.</li>
+      <li><b>Identify the exact contract.</b> Context preservation, emission from another coroutine, or exception transparency.</li>
+      <li><b>Create a minimal reproducer.</b> The changed flows, copied as they are, with small stubs for unrelated types.</li>
+      <li><b>Run it without Safe Emit.</b> Plain collection, <code>first()</code>, a throwing collector and a slow collector, to record the real failure.</li>
+      <li><b>Compile it with Safe Emit.</b> In default and strict mode, before and after the fix.</li>
+      <li><b>Record detections and false alarms.</b> Every report after a fix is checked at run time and labelled a real remaining violation or a false alarm.</li>
+    </ol>
+    <p class="lead" style="margin-top:16px">The same method backs the test suite: each of the 64 test programs was also run without the plugin, and every unsafe one fails while no safe one does. Scripts and outputs are in the repository's <a href="https://github.com/rajumark/safe-emit/tree/main/runtime-repro" target="_blank" rel="noopener noreferrer">runtime-repro</a> and <a href="https://github.com/rajumark/safe-emit/tree/main/results" target="_blank" rel="noopener noreferrer">results</a> folders.</p>
+  </section>
+
   <section>
-    <h2>Tested on real code</h2>
-    <p class="lead">Every unsafe test case was also run without the plugin to confirm that it really crashes.</p>
+    <h2>Measured results</h2>
+    <p class="lead">From the repository's test suite and evaluation. The outputs are in the <a href="https://github.com/rajumark/safe-emit/tree/main/results" target="_blank" rel="noopener noreferrer">results</a> folder.</p>
     <div class="stats">
-      <div class="stat green"><div class="num">9 / 9</div><div class="lbl">real crash bugs from open-source projects flagged</div></div>
-      <div class="stat"><div class="num">35 / 38</div><div class="lbl">bugs caught in the test suite, against 23 for a lint-style rule</div></div>
-      <div class="stat yellow"><div class="num">28</div><div class="lbl">open-source projects scanned, about 2.2M lines of Kotlin</div></div>
-      <div class="stat coral"><div class="num">64</div><div class="lbl">test cases: unsafe, safe, and hard edge cases</div></div>
+      <div class="stat green"><div class="num">35 / 38</div><div class="lbl">violations found in 64 test programs (25 unsafe, 26 safe, 13 hard), no false alarms. A lint-style rule finds 23 and raises 5 false alarms.</div></div>
+      <div class="stat"><div class="num">9 / 9</div><div class="lbl">real bug fixes flagged before the fix; one project keeps 3 false alarms after it</div></div>
+      <div class="stat yellow"><div class="num">28</div><div class="lbl">open-source projects scanned, 2.2M lines: 1 finding, a real violation in the KaMPKit sample</div></div>
+      <div class="stat coral"><div class="num">+0.1%</div><div class="lbl">total compile time across those 28 projects; the checker itself took at most 60 ms per project</div></div>
     </div>
   </section>
 
