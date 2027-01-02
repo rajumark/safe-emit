@@ -232,21 +232,15 @@ The fixed version of every example above compiles with no Safe Emit report in st
 
 ## Installation
 
-The plugin is not yet on Maven Central or the Gradle Plugin Portal. Build it from this repository and use it from
-your local Maven repository:
-
-```bash
-git clone https://github.com/rajumark/safe-emit.git
-cd safe-emit
-./gradlew :safe-emit-compiler-plugin:publishToMavenLocal :safe-emit-gradle-plugin:publishToMavenLocal
-```
-
-In the project that should use it:
+Safe Emit `0.1.0` is published on Maven Central (`io.github.rajumark.kazoo:safe-emit`,
+`io.github.rajumark.kazoo:safe-emit-gradle-plugin`, and the plugin marker
+`io.github.rajumark.kazoo.safe-emit:io.github.rajumark.kazoo.safe-emit.gradle.plugin`). It is not yet on the Gradle
+Plugin Portal, so add `mavenCentral()` to `pluginManagement` in `settings.gradle.kts`:
 
 ```kotlin
 // settings.gradle.kts
-pluginManagement { repositories { mavenLocal(); gradlePluginPortal(); mavenCentral() } }
-dependencyResolutionManagement { repositories { mavenLocal(); mavenCentral() } }
+pluginManagement { repositories { mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { mavenCentral() } }
 ```
 
 ```kotlin
@@ -257,8 +251,19 @@ plugins {
 }
 ```
 
-Build as usual; violations fail `compileKotlin`. To try it first, run `./gradlew -p samples/consumer compileKotlin`
-after publishing: it fails with the two errors shown above.
+Build as usual; violations fail `compileKotlin`.
+
+To build and test from a local checkout instead:
+
+```bash
+git clone https://github.com/rajumark/safe-emit.git
+cd safe-emit
+./gradlew :safe-emit-compiler-plugin:publishToMavenLocal :safe-emit-gradle-plugin:publishToMavenLocal
+```
+
+Put `mavenLocal()` ahead of `mavenCentral()` in both repository blocks above (`pluginManagement` and
+`dependencyResolutionManagement`) so Gradle resolves your local build. To try it on the sample project, run
+`./gradlew -p samples/consumer compileKotlin` after publishing: it fails with the two errors shown above.
 
 ### Configuration
 
@@ -278,7 +283,7 @@ Suppress a single finding with `@Suppress("FLOW_EMIT_CONTEXT_VIOLATION")` on the
 `kotlinc` without Gradle:
 
 ```bash
-kotlinc -Xplugin=safe-emit-compiler-plugin-0.1.0.jar \
+kotlinc -Xplugin=safe-emit-0.1.0.jar \
   -P plugin:io.github.rajumark.kazoo.safe-emit:mode=strict \
   -P plugin:io.github.rajumark.kazoo.safe-emit:severity=context:warning \
   src/

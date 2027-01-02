@@ -5,6 +5,17 @@ title: Getting started
 
 ## Gradle (Kotlin/JVM, Android, Multiplatform)
 
+Safe Emit `0.1.0` is published on Maven Central (`io.github.rajumark.kazoo:safe-emit`,
+`io.github.rajumark.kazoo:safe-emit-gradle-plugin`, and the plugin marker
+`io.github.rajumark.kazoo.safe-emit:io.github.rajumark.kazoo.safe-emit.gradle.plugin`). It isn't on the Gradle Plugin
+Portal yet, so include `mavenCentral()` in `pluginManagement`:
+
+```kotlin
+// settings.gradle.kts
+pluginManagement { repositories { mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { mavenCentral() } }
+```
+
 ```kotlin
 // build.gradle.kts
 plugins {
@@ -16,16 +27,17 @@ plugins {
 That's all. With the default settings, code that would crash fails the build, and code that would silently lose
 errors gets a warning.
 
-The plugin isn't on Maven Central or the Gradle Plugin Portal yet. Until it is, build it from this repository and
-use it from your local Maven repository:
+### To build from source and use your local Maven repository instead
 
 ```bash
-gradle :safe-emit-compiler-plugin:publishToMavenLocal :safe-emit-gradle-plugin:publishToMavenLocal
+./gradlew :safe-emit-compiler-plugin:publishToMavenLocal :safe-emit-gradle-plugin:publishToMavenLocal
 ```
+
+Add `mavenLocal()` ahead of `mavenCentral()` in both repository blocks in `settings.gradle.kts`:
 
 ```kotlin
 // settings.gradle.kts of the project that uses it
-pluginManagement { repositories { mavenLocal(); gradlePluginPortal(); mavenCentral() } }
+pluginManagement { repositories { mavenLocal(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { mavenLocal(); mavenCentral() } }
 ```
 

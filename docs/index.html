@@ -473,6 +473,7 @@ fun generate(): Flow&lt;String&gt; = flow {
     mode.<span class="f">set</span>(<span class="s">"default"</span>)   <span class="c">// lenient, default, strict</span>
     severities.<span class="f">put</span>(<span class="s">"exception-transparency"</span>, <span class="s">"error"</span>)
 }</code></pre>
+        <p class="lead" style="margin:0 0 10px">Published on Maven Central (not yet on the Gradle Plugin Portal), so add <code>mavenCentral()</code> to <code>pluginManagement</code> in <code>settings.gradle.kts</code>. See <a href="getting-started.html">Getting started</a>.</p>
         <p class="lead" style="margin:0">Silence one finding with <code>@Suppress("FLOW_EMIT_CONTEXT_VIOLATION")</code>. More in <a href="configuration.html">Configuration</a>.</p>
       </div>
       <div>
